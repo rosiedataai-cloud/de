@@ -30,10 +30,14 @@ def basic_bash():
     # 2-1. TASK 정의 - taskflow 사용 
     @task(task_id="extract_task")   
     def _extract():
+        # Context = get_current_context() # ti의 내부정보, 메타 정보 접근 가능
+        # @task로 정의된 함수에서 반환 => xcom 공간(스토리지)에 기록됨
         return "추출한 데이터를 xcom에 게시"
     
     @task(task_id="transform_task")
     def _transform( data ):
+        # xcom의 게시된 정보는 특정 ti의 반환값을 직접 넣거나, 참조하여 획득하거나
+        # 로그 => print
         print(f"transform : { data }")
 
     # 2-2. task 생성 + 의존성
