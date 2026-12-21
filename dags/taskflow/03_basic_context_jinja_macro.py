@@ -38,11 +38,11 @@ def basic_context_jinja_macro():
             "echo 'TASK ID {{ ti.task_id }}'"
         )    
     @task.bash(task_id="macro_used_task")
-        def macro_used():
-            return (
-                "echo '일주일 전 날짜 {{ macros.ds_add( ds, -7) }}';"
-                "echo '난수 {{ macros.random() }}'" # jinja 템플릿 + macros. 함수 활용
-            )
+    def macro_used():
+        return (
+            "echo '일주일 전 날짜 {{ macros.ds_add( ds, -7) }}';"
+            "echo '난수 {{ macros.random() }}'" # jinja 템플릿 + macros. 함수 활용
+        )
 
     # 3-2. TASK 생성
     t1 = jinja_used()
