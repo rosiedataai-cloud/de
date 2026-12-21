@@ -11,6 +11,8 @@ from airflow.sdk import dag, task, get_current_context
 # SQL 관련 오퍼레이터 획득
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 from common.sensor import CREATE_SENSOR_TABLE
+# import common.sensor as cs
+# cs.extract_rows 
 
 
 # 2. 전역변수
@@ -29,18 +31,19 @@ KST = pendulum.timezone("Asia/Seoul") # 한국 표준시
      schedule       = "@once",
      start_date     = pendulum.datetime(2026, 12, 20, tz=KST),
      catchup        = False,
-     tags           = ["branching", "trigger_rule", "basic"] # 수정
+     tags           = ["mysql", "etl"] # 수정
 )
 def mysql_etl():
     # 3-1. TASK 정의 -> 수행 순서대로 정의할 필요 X
-    create_table = SQLExecuteQueryOperator()
+    create_table = SQLExecuteQueryOperator(
         task_id="create_table_task",
         conn_id="mysql_default",
         sql    = CREATE_SENSOR_TABLE
+    )
 
-    # @task()
-    # def extract():
-    #     pass
+    @task(task_id="extract")
+    def extract():
+        return extract_rows(get_current_context())
     # @task()
     # def transform( rows ):
     #     pass
@@ -50,13 +53,13 @@ def mysql_etl():
     
     
     # # 3-2. TASK 생성 (하이브리드 방식, taskflow + operator)
-    # raw = extract()
+    raw = extract()
     # processed = transform( raw ) # Xcom 사용
     # load( processed ) # Xcom 사용
     
     # # 3-3. TASK 의존성(수행순서)
     # # creat_table >> extract() >> transform() >> load()
-    # creat_table >> raw
+    creat_table >> raw
   
 
 # 4. DAG 생성
