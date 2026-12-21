@@ -24,3 +24,12 @@ http://localhost:8080
 ```
 pip install 
 ```
+
+# 버전별 특징
+- Task 구성법
+    - airflow 1.x 
+        - task 구성은 `오퍼레이터` 중심 => task 생성
+    - airflow 2.x 
+        - `task flow` 중심으로 오퍼레이터 구성 @task 등장, 하이브리드(@task, operator 같이 사용) => task 생성
+    - airflow 3.x 
+        - task flow `sdk` 중심으로 api 개편, 진입로 일원화 (@task, operator)(향후 통합을 위해) => task 생성

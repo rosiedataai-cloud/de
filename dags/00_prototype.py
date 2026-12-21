@@ -10,7 +10,7 @@ import pendulum
     tags        = ["prototype", "basic"]   
 )
 
-# 3. task 구성 (2버전, 3버전 개선(심플))
+# 3. task 구성 (2버전(복잡성), 3버전 개선(심플))
 def hello_task(): 
     @task # 함수에 붙이면 task 구성됨
     def hello():
