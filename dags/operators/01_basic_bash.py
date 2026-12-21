@@ -12,7 +12,7 @@ from airflow.providers.standard.operators.bash import BashOperator
 
 # 필요시 외부에서 구성하는 변수값들
 default_args = {
-    "owner"             : "ai-cp2-15",  # 소유주 메타 정보
+    "owner"             : "ai-cp2-11",  # 소유주 메타 정보
     "depends_on_past"   : False,        # 이번 DAg의 실행이 이전 Dag의 실행 성공을 대기하도록 강제 x
     "retries"           : 1,            # Task 실패시 최초 시도 이외에 최대 1회 재시도 허용
     "retry_delay"       : timedelta(minutes=5), # 실패 후 재시도는 5분후에 진행
