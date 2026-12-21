@@ -12,7 +12,7 @@ import pendulum
 from airflow.sdk import dag, task, get_current_context
 
 default_args = {
-    "owner"             : "ai-cp2-15",
+    "owner"             : "ai-cp2-11",
     "depends_on_past"   : False,      
     "retries"           : 1,          
     "retry_delay"       : timedelta(minutes=5),
