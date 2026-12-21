@@ -4,7 +4,7 @@ airflow 1.x 오퍼레이터 중심 코드
 # 1. 모듈 가져오기
 # 시간 간격표현, 차이계산 등
 from datetime import timedelta
-from pendulum
+import pendulum
 # 1.x 등 하위버전의 위치가 상이함. 현재 3.x를 설치하였으므로 이 부분은 따라감
 from airflow.sdk import dag
 # bash 실행 전용. 명령 bash command로 지정
@@ -30,9 +30,25 @@ default_args = {
      schedule       = "@daily",         # Dag의 실행 스케줄, cron 표현식 구성 가능, 정의된 문자열
      start_date     = pendulum.datetime(2026, 12, 20, tz="Asia/Seoul"), # 현재 기준에서 과거이므로, 무조건 실행 X 
      catchup        = False,            # 스케줄러 시작일 이후 누락된 스케줄을 자동 소급해서 실행하지 않겠다
-     tags=          = ["bash", "basic", "operator"] # Dag 검색하기 위한 태그
+     tags           = ["bash", "basic", "operator"] # Dag 검색하기 위한 태그
 )
 def basic_bash():
+    # 2-1. TASK 정의 - 오퍼레이터 중심 코드
+    # 2-1-1. 시간 출력 task
+    t1 = BashOperator(
+        task_id = "dateprint",
+        bash_command = "date"
+    )
+    # 2-1-2. 5초간 잠시 대기 task
+    t2 = BashOperator(
+        task_id = "sleep",
+        bash_command = "sleep 5"
+    )
+    # 2-1-3. 메세지 출력 task
+    t3 = BashOperator(
+        task_id = "echo_print",
+        bash_command = 'echo "hello airflow task"'
+    )
     pass
 
 # 3. DAG 객체 생성 - @dag가 연결된 함수를 호출함으로써
