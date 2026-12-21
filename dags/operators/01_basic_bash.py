@@ -49,6 +49,8 @@ def basic_bash():
         task_id = "echo_print",
         bash_command = 'echo "hello airflow task"'
     )
+    # 2-2. 의존성 부여, task 실행 순서 정의
+    t1 >> t2 >> t3
     pass
 
 # 3. DAG 객체 생성 - @dag가 연결된 함수를 호출함으로써
