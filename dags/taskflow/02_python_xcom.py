@@ -30,9 +30,22 @@ def basic_bash():
     # 2-1. TASK 정의 - taskflow 사용 
     @task(task_id="extract_task")   
     def _extract():
-        # Context = get_current_context() # ti의 내부정보, 메타 정보 접근 가능
-        # @task로 정의된 함수에서 반환 => xcom 공간(스토리지)에 기록됨
-        return "추출한 데이터를 xcom에 게시"
+        # Context 조회
+        context     = get_current_context() # ti의 내부정보, 메타 정보 접근 가능
+        # 내부 정보 접근
+        ti          = context["ti"]         # 현재 task instance 참조 값 획득
+        run_id      = context["run_id"]     # DAG Run의 고유 식별 문자열
+        # 논리적 날짜 조회 or 시작 날짜 
+        base_date   = context.get("logical_date") or context["dag_run"].start_date 
+        # ds : DAG Run 시작 날짜 정보 => YYYY-MM-DD 형식
+        ds          = context.get("ds") or base_date.strftime("%Y-%m-%d")
+        # ds_nodash : 구분자 제거
+        ds_nodash = context.get("ds_nodash") or base_date.strftime("%Y%m%d")
+        # KST 시간대로 base_date의 시간대 조정
+        KST         = pendulum.timezone("Asia/Seoul")
+        kst         = pendulum.instance(base_date).in_timezone(KST)
+        #     
+        return f"ds={ds}    ds_nodash={nodash}  run_id={run_id}"
     
     @task(task_id="transform_task")
     def _transform( data ):
