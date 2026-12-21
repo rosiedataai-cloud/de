@@ -35,7 +35,7 @@ def basic_branching():
         # 선택 => 조건은 랜덤으로 구성 => 선택은 해당 task가 실행될때 처리됨
         # task_id값을 선택
         # random.choice() 임의로 구성, 실제라면 비즈니스 로직에 의해 분기
-        selected = random.choice(["run_process","skip"])
+        selected = random.choice(["process","skip"])
         print( f"선택 분기 task id값 : {selected}")
         return selected
 
