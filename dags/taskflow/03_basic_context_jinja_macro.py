@@ -36,7 +36,7 @@ def basic_context_jinja_macro():
         )    
 
     # 3-2. TASK 생성
-    ti = jinja_used()
+    t1 = jinja_used()
     #t2 =
     #t3 =
     # 3-3. TASK 의존성(수행순서)
