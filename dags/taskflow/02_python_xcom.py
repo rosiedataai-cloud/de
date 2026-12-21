@@ -10,7 +10,7 @@ import pendulum
 from airflow.sdk import dag, task, get_current_context
 
 default_args = {
-    "owner"             : "ai-cp2-15",
+    "owner"             : "ai-cp2-11",
     "depends_on_past"   : False,      
     "retries"           : 1,          
     "retry_delay"       : timedelta(minutes=5),
@@ -35,7 +35,7 @@ def basic_bash():
     @task(task_id="transform_task")
     def _transform( data ):
         print(f"transform : { data }")
-        
+
     # 2-2. task 생성 + 의존성
     data = _extract()
     _transform( data ) # _extract() ti가  xcom에 게시된 내용을 _transform() ti에게 전달하겠다
