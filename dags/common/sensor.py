@@ -21,9 +21,9 @@ from datetime import timezone
 def extract_rows( context ):
     # 센서데이터를 수집한 시간을 ti의 실행시간 등 활용
     # 논리 날짜 없으면 dag_run 시작일 시간
-    context.get("logical_date") or context["dag_run"].start_date
+    base = context.get("logical_date") or context["dag_run"].start_date
     # 기준시간 => UTC로 변환 => MYSQL용 DATETIME 문자열 포맷팅
-    timestamp = base.astimezone(timezone).strftime("%Y-%m-%d %H:%M:%S")
+    timestamp = base.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     # 더미데이터 (팩토리 내 3개 센서 데이털을 한번에 구성 -> 반환, 더미)
     # 섭씨 데이터만 구성 => transform 에서 화씨 데이터를 처리
     rows = [
@@ -33,12 +33,12 @@ def extract_rows( context ):
             "temperature_c": 150.0
         },
         {
-            "sensor_id":    "oven-sensor-02"
+            "sensor_id":    "oven-sensor-02",
             "timestamp":    timestamp,
             "temperature_c": 145.0
         },
         {
-            "sensor_id":    "oven-sensor-03"
+            "sensor_id":    "oven-sensor-03",
             "timestamp":    timestamp,
             "temperature_c": 200.0
         }
