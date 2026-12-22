@@ -43,16 +43,18 @@ def mysql_etl():
     @task(task_id="extract")
     def extract():
         return extract_rows(get_current_context())
-    # @task()
-    # def transform( rows ):
-    #     pass
+    
+    @task()
+    def transform( rows ):
+        # 획득한 데이터를 변환처리(전처리) -> 화씨데이터 구성 (DB에 들어가기 위해)
+        return transform_rows( rows )
     # @task()
     # def load( rows ):
     #     pass
     
     # # 3-2. TASK 생성 (하이브리드 방식, taskflow + operator)
     raw = extract()
-    # processed = transform( raw ) # XCom 사용
+    processed = transform( raw ) # XCom 사용
     # load( processed ) # XCom 사용
 
     # # 3-3. TASK 의존성(수행순서)    

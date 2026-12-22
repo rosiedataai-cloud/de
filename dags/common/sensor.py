@@ -44,3 +44,12 @@ def extract_rows( context ):
         }
     ]
     return rows 
+
+def transform( rows ):
+        # 섭씨온도 값 -> 공식 -> 화씨 온도값 계산 후 세팅
+        # 공식 : °F = (°C × 1.8) + 32
+        for row in rows:
+              # 데이터 1개 추출
+              row["temperature_f"] = ( row["temperature_c"] * 1.8) + 32
+        
+        return rows
