@@ -34,23 +34,45 @@ def init():
     # 1. 테이블 초기화
     hook.run( CREATE_USERS )                    # 테이블이 없을때만 생성함    
     # 2. 더미 데이터 삽입
-    for user_id, income, loan_amt in DUMMY_USERS: # 컬럼 3개로 나누기
+    for user_id, income, loan_amt in DUMMY_USERS:
         hook.run(
-            "insert into demo_credit_users (user_id, income, loan_amt)"
-            "value (%s, %s, %s) "
+            "insert into demo_credit_users (user_id, income, loan_amt) "
+            "values (%s, %s, %s) "
             "on duplicate key update income=%s, loan_amt=%s"
-            , parameters=(user_id, income, loan_amt)
-        )  
-    print('합성 고객 더미 데이터 입력 완료')    
+            , parameters=(user_id, income, loan_amt, income, loan_amt)
+        )
+    print('합성 고객 더미 데이터 입력 완료')
     pass
 # 고객 정보 추출
 def extract():
-    pass
+    hook = MySqlHook(mysql_conn_id=MYSQL_CONN_ID)
+    # 쿼리 결과물 [{},{},..] 이면 베스트, 설정하거나 컨버전하거나
+    # 설정 : 대시보드 > 관리자 > 커넥션 > mysql_default에 접속
+    # { "cursor":"DictCursor" } 추가 후 저장 => 추가하면 데이터는 dict로 구성됨
+    rows = hook.get_records("select * from demo_credit_users limit 3;")
+    '''
+    (('demo-1001', 10000, 5000, None, None, datetime.datetime(2026, 12, 22, 7, 17, 19)), ('demo-1002', 35000, 10000, None, None, datetime.datetime(2026, 12, 22, 7, 17, 19)), ('demo-1003', 70000, 20000, None, None, datetime.datetime(2026, 12, 22, 7, 17, 19)))
+    '''
+    print( rows )
+    return rows
+
 # 신용 평가 진행
-def transform( users ):                         # 매개변수가 필요한 곳
+def transform( users ):                                         # 매개변수가 필요한 곳
+    # users : [{},{},..] => 문자열로 구성 (객체 직렬화)
+    # 요청 객체 준비
+    request = Request( 
+        url = API_SERVER_URL,
+        data = json.dumps(users).encode("utf-8"),               # 데이터를 문자열화하여 세팅
+        headers = {"Content-Type": "application/json"},         # 데이터가 json임을 서버측에게 알려줌
+        method = "POST"
+        )  
+    # 전송 -> I/O -> 예외상황 발생할 수 있다, close() 닫기를 반드시 해야함 -> 자동 close() 처리하는 문법 -> with문 사용
+    with urlopen(request, timeout=10) as res:
+        return json.load(res)                                   # 객체 역직렬화 (응답의 결과 -> 문자열 -> [{},{},..])
+
     pass
 # 신용 평가 내용 고객 데이터에 반영(업데이트)
-def load( results ):                            # 매개변수가 필요한 곳
+def load( results ):                                            # 매개변수가 필요한 곳
     pass
 
 # 3. 
