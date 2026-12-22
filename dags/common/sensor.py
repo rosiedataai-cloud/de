@@ -91,6 +91,7 @@ import json
 
 # 데이터 저장위치 지정. 컨테이너를 고려하여 위치 지정 -> 호스트PC와 공유되어 노출됨(설정X) 볼려면 컨테이너 가서 봐야함
 DATA_DIR = Path("/opt/airflow/data")                 # data 폴더가 없으면 생성됨 (즉시, 파일 생성시 생성되거나)
+COLS     = ["sensor_id","timestamp","temperature_c","temperature_f"]
 
 # [{},{},..] => json 파일 저장
 def save_json( rows, context ):
@@ -104,9 +105,17 @@ def save_json( rows, context ):
     return str(path) 
 
 def json_to_csv( json_path ):
+    # .../../../XXXX.json
+    json_path = Path( json_path )
     # 1. json_path 경로에 있는 json 파일 로드 -> list[ dict ]
+    json.loads( json_path.read_text(encoding="utf-8") )
     # 2. transform_rows() 처리 : 화씨 세팅
+    rows = tandform_rows( rows )
     # 3. df로 구성
-    # 4. csv 저장
-    # 5. csv 경로 반환
-    pass
+    # .../../../XXXX.csv
+    csv_path = json_path.with_suffix(".csv")            # 확장자 교체
+    pd.DataFrame( rows, columns=COLS ).to_csv( csv_path, index=False )
+    # print( df )
+    
+    # 4. csv 경로 반환
+    return "csv 경로"
