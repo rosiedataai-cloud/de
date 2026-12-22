@@ -27,4 +27,18 @@ DUMMY_USERS = [
     ("demo-1002", 35000, 10000),
     ("demo-1003", 70000, 20000),
 ]
+
+# 테이블 초기화, 더미 데이터 삽입 -> 매개변수가 필요한 곳 () 먼저 채움
+def init():
+    pass
+# 고객 정보 추출
+def extract():
+    pass
+# 신용 평가 진행
+def transform( users ):                         # 매개변수가 필요한 곳
+    pass
+# 신용 평가 내용 고객 데이터에 반영(업데이트)
+def load( results ):                            # 매개변수가 필요한 곳
+    pass
+
 # 3. 
