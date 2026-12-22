@@ -84,3 +84,21 @@ def load_rows( rows ):
     print(f"load 처리 완료 : {len(rows)}건 처리")
     
     pass
+
+# 경로 구성등 관리 전문 라이브러리 사용
+from pathlib import Path
+import json
+
+# 데이터 저장위치 지정. 컨테이너를 고려하여 위치 지정 -> 호스트PC와 공유되어 노출됨(설정X) 볼려면 컨테이너 가서 봐야함
+DATA_DIR = Path("/opt/airflow/data")                 # data 폴더가 없으면 생성됨 (즉시, 파일 생성시 생성되거나)
+
+# [{},{},..] => json 파일 저장
+def save_json( rows, context ):
+    # 저장 경로 구성 (dag별, run_id별로 관리하도록 구성)
+    path = DATA_DIR / context["dag"].dag_id / context["run_id"] / "sensor.json"
+    # 디렉토리 구성
+    path.parent.mkdir(parents=True, exist_od=True)
+    # 파일 생성
+    path.write_text( json,dumps(rows, indent=2), encoding="utf-8")
+    # 경로 반환
+    return str(path) 
