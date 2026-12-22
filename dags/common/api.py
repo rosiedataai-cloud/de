@@ -21,4 +21,10 @@ CREATE TABLE IF NOT EXISTS demo_credit_users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 """
+# 더미 고객 데이터
+DUMMY_USERS = [
+    ("demo-1001", 10000, 5000),
+    ("demo-1002", 35000, 10000),
+    ("demo-1003", 70000, 20000),
+]
 # 3. 
