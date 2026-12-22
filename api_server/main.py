@@ -43,9 +43,16 @@ class ResData(BaseModel):
     grade    : str
     pass
 
-
 # 4. 라우팅 구성 (특정 URL의 요청을 특정 함수가 처리 패턴 정의)
 @app.get("/")
 def home():
-    return {"msg":"홈페이지"} # 응답은 dict -> 자동으로 객체 직렬화 -> 문자열 -> json
+    return {"msg":"AI 신용평가 서비스"} # 응답은 dict -> 자동으로 객체 직렬화 -> 문자열 -> json
 
+# get방식을 써도 되지만, 개인정보때문에 post 사용
+@app.post("/predict", response_model=List[ResData])     # 응답 데이터 구조, url, method 정의
+def predict( users:List[ReqData] ):                     # 요청 데이터 구조 정의
+    # 1. 평가 결과를 담을 그릇(버퍼, list) 준비
+    # 2. 고객 정보를 하나씩 꺼내 평가 -> 반복, 고객수는 확실히 알고있음 -> for문 사용
+        # 2-1. 고객 1명 정보에 대한 평가 진행 -> 임의의 공식 제공
+        # 2-2. 고객 평가 결과를 기반으로 응답 데이터 구성 및 그릇에 추가  
+    # 3. 응답 ([{},{}...]) -> 문자열로 변경 : 객체 직렬화
