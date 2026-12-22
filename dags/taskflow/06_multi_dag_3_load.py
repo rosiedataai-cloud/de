@@ -39,7 +39,8 @@ def multi_dag_3_load():
         # 저장
         load_csv( csv_path )
 
-        create_table >> load()
+
+    create_table >> load()
 
 # 4. DAG 생성
 multi_dag_3_load()
