@@ -20,4 +20,4 @@
   # 데몬 구동 -> 서버 가동 (통상 uvicorn 사용)
   # CMD ["fastapi", "run", "app/main.py", "--port", "80"] "경로상의 app/ 뒤에꺼랑 다름"
   # 포트는 기본 값이 8000번
-  # CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0"] / 통제는 compose가
+  CMD ["uvicorn", "main:app", "--host", "0.0.0.0"] 
