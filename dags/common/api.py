@@ -91,6 +91,7 @@ def load( results ):                                            # 매개변수�
     except Exception as e :
         conn.rollback()
         print( "오류처리" , e ) 
+        raise
     else:
         print( "정상처리" )
     finally:
