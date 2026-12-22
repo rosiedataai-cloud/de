@@ -8,7 +8,7 @@ KST = pendulum.timezone("Asia/Seoul") # 한국 표준시
 
 # 3. DAG 정의
 @dag(
-     dag_id         = "05_mysql_etl", # 수정
+     dag_id         = "06_multi_dag_3_load", # 수정
      description    = "mysql 대상으로한 ETL",  # 수정
      default_args   = {
         "owner"             : "ai-cp2-11",
@@ -21,8 +21,10 @@ KST = pendulum.timezone("Asia/Seoul") # 한국 표준시
      catchup        = False,
      tags           = ["mysql", "etl"] # 수정
 )
-
 def multi_dag_3_load():
+    # 3-1. SQLExecuteQueryOperator를 이용하여 테이블 생성(없다면)
+    
+    # 3-2. load 처리 (csv로부터 데이터를 획득하여)
     pass
 
 # 4. DAG 생성

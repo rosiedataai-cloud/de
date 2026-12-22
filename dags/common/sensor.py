@@ -17,15 +17,16 @@ CREATE TABLE IF NOT EXISTS sensor_readings (
 """
 
 from datetime import timezone
-# EXTRACT 전용 함수
+# Extract 전용 함수
 def extract_rows( context ):
-    # 센서데이터를 수집한 시간을 ti의 실행시간 등 활용
-    # 논리 날짜 없으면 dag_run 시작일 시간
-    base = context.get("logical_date") or context["dag_run"].start_date
-    # 기준시간 => UTC로 변환 => MYSQL용 DATETIME 문자열 포맷팅
+    # 편의상 센서기기에서 발생한 시간으로 세팅 x => 실습상 task 가동 시간으로 임의 설정했음(연습)
+    # 센서데이터를 수집한 시간을 ti의 실행시간등 활용
+    # 논리날짜 없으면 dag_run 시작일 시간
+    base      = context.get("logical_date") or context["dag_run"].start_date
+    # 기준시간 => UTC 변환 => MYSQL용 DATETIME 문자열 포멧팅
     timestamp = base.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-    # 더미데이터 (팩토리 내 3개 센서 데이털을 한번에 구성 -> 반환, 더미)
-    # 섭씨 데이터만 구성 => transform 에서 화씨 데이터를 처리
+    # 더미데이터 (팩토리내 3개 센서 데이터를 한번에 구성->반환, 더미)
+    # 섭씨 데이터만 구성 => tranform에서 화씨 데이터를 처리
     rows = [
         {
             "sensor_id":    "oven-sensor-01",
@@ -43,40 +44,43 @@ def extract_rows( context ):
             "temperature_c": 200.0
         }
     ]
-    return rows 
+    return rows
 
 def transform_rows( rows ):
-        # 섭씨온도 값 -> 공식 -> 화씨 온도값 계산 후 세팅
-        # 공식 : °F = (°C × 1.8) + 32
-        for row in rows:
-              # 데이터 1개 추출
-              row["temperature_f"] = ( row["temperature_c"] * 1.8) + 32
-        
-        return rows
+    # 섭씨 온도값 => 공식 => 화씨 온도값 계산후 세팅
+    # 공식 : °F = (°C × 1.8) + 32
+    for row in rows:
+        # 데이터 1개 추출
+        row["temperature_f"]= ( row["temperature_c"] * 1.8) + 32
+
+    return rows
 
 def load_rows( rows ):
-    # 적재할 데이터가 없으면 DB 연결을 열지 않고 바로 반환
-    if not rows:
-        print("적재할 센서 데이터가 없습니다.")
-        return rows
-
-    # 복합 유니크 키(sensor_id, timestamp) 충돌 시 에러 대신 온도값만 갱신(멱등성 보장)
-    # MySQL 8.0.20+ 권장 문법인 AS new_row 별칭 사용 (VALUES() deprecation 경고 방지)
+    # 데이터 insert 처리 (airflow에서 진행)
+    # 1. 모듈가져오기
+    from airflow.providers.mysql.hooks.mysql import MySqlHook
+    # 2. sql 구성
+    #    짧은시간에 중복데이터(키 기준)가 발생시 나중 데이터로 업데이트 처리 옵션 추가
+    #    현재 구조상으로 절대로 발생 않되고, 실제 상황에서는 그럴수 있다!!
     sql = """
-        INSERT INTO sensor_readings (sensor_id, timestamp, temperature_c, temperature_f)
-        VALUES (%s, %s, %s, %s) AS new_row
-        ON DUPLICATE KEY UPDATE
-            temperature_c = new_row.temperature_c,
-            temperature_f = new_row.temperature_f
-    """ # ON DUPLICATE KEY UPDATE == 짧은 시간에 중복 데이터 발생 시 나중 데이터로 업데이트 처리 옵션
-
-    # Airflow UI에 등록한 mysql_default Connection 사용
+        insert into sensor_readings
+            (sensor_id, timestamp, temperature_c, temperature_f)
+        values
+            (%s,%s,%s,%s)
+        on duplicate key update temperature_c=%s, temperature_f=%s
+    """
+    # 3. 훅 준비
     hook = MySqlHook(mysql_conn_id="mysql_default")
 
-    # 강사님 코드 version
+    # 4. 데이터 삽입(db에 적제), 단순하게 구성, 3번 처리
     for row in rows:
+        # 보수적으로 값을  float() 타입 변환 처리했음
+        # c,f 변수를 추출한 이유는 2곳이상 사용되기 때문임
         c = float(row["temperature_c"])
         f = float(row["temperature_f"])
-        hook.run(sql, parameters=(row["sensor_id"], row["timestamp"], c, f, c, f))
+        hook.run(sql, parameters=(row["sensor_id"], row["timestamp"], c, f, c, f) )
 
-    print(f"Load complete count : {len(rows)}")
+    # 5. 로그출력 ( 예외처리, 실제 처리된 개수 조회등등 모두 제외했음)
+    print(f"load 처리 완료 : {len(rows)}건 처리")
+    
+    pass
