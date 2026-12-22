@@ -11,7 +11,7 @@ KST = pendulum.timezone("Asia/Seoul") # 한국 표준시
      dag_id         = "05_mysql_etl", # 수정
      description    = "mysql 대상으로한 ETL",  # 수정
      default_args   = {
-        "owner"             : "ai-cp2-15",
+        "owner"             : "ai-cp2-11",
         "depends_on_past"   : False,      
         "retries"           : 1,          
         "retry_delay"       : timedelta(minutes=1),
