@@ -79,7 +79,7 @@ def load( results ):                                            # 매개변수�
         with conn.cursor() as cursor:
             sql     = (
                 "UPDATE demo_credit_users "
-                "SET credit_score=%s, grade=%s WHERE user_id=%s "
+                "SET credit_score=%s, grade=%s WHERE user_id=%s "   # 쉼표 조심!
             )
             # [ (값, 값, 값), (), ..]
             params  = [
@@ -97,7 +97,30 @@ def load( results ):                                            # 매개변수�
     finally:
         print( "뒷정리" )
         conn.close()
-    cursor = conn.cursor()
     pass
 
-# 3. 
+'''
+# 최종 결과 조회 (도커에서 조회) - WHERE 앞에  쉼표 지우기 전 ((오류))
+
+sh-5.1# mysql -uroot -proot my_datawarehouse -e "SELECT * FROM demo_credit_users;"
+mysql: [Warning] Using a password on the command line interface can be insecure.
++-----------+--------+----------+--------------+-------+---------------------+
+| user_id   | income | loan_amt | credit_score | grade | updated_at          |
++-----------+--------+----------+--------------+-------+---------------------+
+| demo-1001 |  10000 |     5000 |         NULL | NULL  | 2026-12-22 07:17:19 |
+| demo-1002 |  35000 |    10000 |         NULL | NULL  | 2026-12-22 07:17:19 |
+| demo-1003 |  70000 |    20000 |         NULL | NULL  | 2026-12-22 07:17:19 |
++-----------+--------+----------+--------------+-------+---------------------+
+
+# 쿼리문에서 쉼표 에러 삭제하고 나서 찐 최종 ((정상)) 
+
+sh-5.1# mysql -uroot -proot my_datawarehouse -e "SELECT * FROM demo_credit_users;"
+mysql: [Warning] Using a password on the command line interface can be insecure.
++-----------+--------+----------+--------------+-------+---------------------+
+| user_id   | income | loan_amt | credit_score | grade | updated_at          |
++-----------+--------+----------+--------------+-------+---------------------+
+| demo-1001 |  10000 |     5000 |          690 | B     | 2026-12-22 08:00:32 |
+| demo-1002 |  35000 |    10000 |          864 | B     | 2026-12-22 08:00:32 |
+| demo-1003 |  70000 |    20000 |          990 | S     | 2026-12-22 08:00:32 |
++-----------+--------+----------+--------------+-------+---------------------+
+'''
