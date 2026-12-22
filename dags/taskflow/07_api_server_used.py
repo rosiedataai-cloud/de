@@ -49,7 +49,7 @@ def api_server_used():
         pass
 
     # 5. task 생성
-    init = init_table_insert_user_task() 
+    creatd = init_table_insert_user_task() 
     users = extract_user_task()
     results = transform_user_task( users )
     load_user_task( results ) 
