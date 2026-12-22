@@ -21,7 +21,7 @@ KST = pendulum.timezone("Asia/Seoul") # 한국 표준시
     schedule       = "@once",
     start_date     = pendulum.datetime(2026, 12, 20, tz=KST),
     catchup        = False,
-    tags           = ["mysql", "etl"] # 수정
+    tags           = ["multi-dag", "etl"] # 수정
 )
 def multi_dag_1_extract():
     # 3-1. extract 후 json 저장 후 저장 경로 xcom 등록
