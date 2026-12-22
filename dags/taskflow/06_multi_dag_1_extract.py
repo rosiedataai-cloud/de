@@ -41,10 +41,10 @@ def multi_dag_1_extract():
         task_id         = "trigger_transform",
         trigger_dag_id  = "06_multi_dag_2_transform",   # 2번 dag 구동하겠다 지정
         conf            = { "json_path" : json_path },  # dag 구동시 전달할 데이터 구성 (dag와 dag는 conf로)
-        trigger_run_id  = "from__{{ run_id }}"          # 누가 2번 dag를 가동시키는지 트리거 원인(시작) id  
+        trigger_run_id  = "from__{{ run_id }}",          # 누가 2번 dag를 가동시키는지 트리거 원인(시작) id  
         skip_when_already_exists = True,                # 위에서 설정한 run_id가 이미 존재하면 생략
         logical_date             = None,                # 별도의 논리적 날짜 세팅 X (run_id에 이미 존재)    
-        fail_when_dag_is_paused  = Ture,                # 대상 dag(2번)이 pause 상태면 오류로 처리   
+        fail_when_dag_is_paused  = True,                # 대상 dag(2번)이 pause 상태면 오류로 처리   
         wait_for_completion      = False                # dag가 완료될 때까지 대기 보장 X
     )
 
