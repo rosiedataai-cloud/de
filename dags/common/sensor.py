@@ -55,33 +55,28 @@ def transform_rows( rows ):
         return rows
 
 def load_rows( rows ):
-    # 데이터 insert 처리 (airflow에서 진행)
-    # 1. 모듈 가져오기
-    from airflow.providers.mysql.hooks.mysql import MySqlHook
+    # 적재할 데이터가 없으면 DB 연결을 열지 않고 바로 반환
+    if not rows:
+        print("적재할 센서 데이터가 없습니다.")
+        return rows
 
-    # 2. sql 구성
-    #    짧은 시간에 중복데이터(키 기준)가 발생시 나중 데이터로 업데이트 처리 옵션 추가
-    #    현재 구조상으로 절대 발생 X, 실제상황에서는 그럴 수 있음  
+    # 복합 유니크 키(sensor_id, timestamp) 충돌 시 에러 대신 온도값만 갱신(멱등성 보장)
+    # MySQL 8.0.20+ 권장 문법인 AS new_row 별칭 사용 (VALUES() deprecation 경고 방지)
     sql = """
-        insert into sensor_readings
-            (sensor_id, timestamp, temperature_c, temperature_f)
-        values
-            (%s,%s,%s,%s)
-        on duplicate key update temperature_c=%s, temperature_f=%s
-    """
-    # 3. 훅 준비
+        INSERT INTO sensor_readings (sensor_id, timestamp, temperature_c, temperature_f)
+        VALUES (%s, %s, %s, %s) AS new_row
+        ON DUPLICATE KEY UPDATE
+            temperature_c = new_row.temperature_c,
+            temperature_f = new_row.temperature_f
+    """ # ON DUPLICATE KEY UPDATE == 짧은 시간에 중복 데이터 발생 시 나중 데이터로 업데이트 처리 옵션
+
+    # Airflow UI에 등록한 mysql_default Connection 사용
     hook = MySqlHook(mysql_conn_id="mysql_default")
 
-    # 4. 데이터 삽입(DB에 적재, 단순 구성, 3번 처리)
+    # 강사님 코드 version
     for row in rows:
-        # 보수적으로 값을 float() 타입 변환 처리
-        # c, f 변수를 추출한 이유는 2곳 이상 사용되기 때문
         c = float(row["temperature_c"])
         f = float(row["temperature_f"])
-        hook.run(sql, parameters=(row[], row[], c, f, c, f) )
+        hook.run(sql, parameters=(row["sensor_id"], row["timestamp"], c, f, c, f))
 
-    # 5. 로그 출력(예외 처리, 실제 처리된 개수 조회 등등 모두 제외)
-    print(f"load 처리 완료 : {len(rows)}건 처리")
-
-    
-    pass
+    print(f"Load complete count : {len(rows)}")

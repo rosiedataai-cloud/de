@@ -23,11 +23,11 @@ import pendulum
 from airflow.sdk import dag, task, get_current_context
 # SQL 관련 오퍼레이터 획득
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
-from common.sensor import CREATE_SENSOR_TABLE, extract_rows, transform_rows
+from common.sensor import CREATE_SENSOR_TABLE, extract_rows, transform_rows, load_rows
 # import common.sensor as cs
 # cs.extract_rows
 
-# 2. 전역변수
+# 2. 전역변수 (옵션)
 KST = pendulum.timezone("Asia/Seoul") # 한국 표준시
 
 # 3. DAG 정의
@@ -35,7 +35,7 @@ KST = pendulum.timezone("Asia/Seoul") # 한국 표준시
      dag_id         = "05_mysql_etl", # 수정
      description    = "mysql 대상으로한 ETL",  # 수정
      default_args   = {
-        "owner"             : "ai-cp2-11",
+        "owner"             : "ai-cp2-15",
         "depends_on_past"   : False,      
         "retries"           : 1,          
         "retry_delay"       : timedelta(minutes=1),
@@ -58,7 +58,7 @@ def mysql_etl():
     
     @task(task_id="transform")
     def transform( rows ):
-        # 획득한 데이터를 변환처리(전처리) -> 화씨데이터 구성 (DB에 들어가기 위해)
+        # 획득한 데이터를 변환처리(전처리)->화씨데이터구성
         return transform_rows( rows )
     
     @task(task_id="load")
