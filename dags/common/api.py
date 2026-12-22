@@ -73,6 +73,30 @@ def transform( users ):                                         # 매개변수�
     pass
 # 신용 평가 내용 고객 데이터에 반영(업데이트)
 def load( results ):                                            # 매개변수가 필요한 곳
+    conn = MySqlHook(mysql_conn_id=MYSQL_CONN_ID).get_conn()
+    # 커넥션 객체 -> 커서 (쿼리 처리 담당)
+    try:
+        with conn.cursor() as cursor:
+            sql     = (
+                "update demo_credit_users "
+                "set credit_score=%s, grade=%s, where user_id=%s "
+            )
+            # [ (값, 값, 값), (), ..]
+            params  = [
+                (user.credit_score, user_grade, user.user_id)
+                for user in results
+            ]
+            cursor.executemany(sql, params)
+            conn.commit()
+    except as e :
+        conn.roleback()
+        print( "오류처리" , e ) 
+    else:
+        print( "정상처리" )
+    finally:
+        print( "뒷정리" )
+        conn.close()
+    cursor = conn.cursor()
     pass
 
 # 3. 
