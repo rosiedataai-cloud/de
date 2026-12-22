@@ -49,7 +49,7 @@ def extract():
     # 쿼리 결과물 [{},{},..] 이면 베스트, 설정하거나 컨버전하거나
     # 설정 : 대시보드 > 관리자 > 커넥션 > mysql_default에 접속
     # { "cursor":"DictCursor" } 추가 후 저장 => 추가하면 데이터는 dict로 구성됨
-    rows = hook.get_records("select * from demo_credit_users limit 3;")
+    rows = hook.get_records("select user_id, income, loan_amt from demo_credit_users limit 3;")
     '''
     (('demo-1001', 10000, 5000, None, None, datetime.datetime(2026, 12, 22, 7, 17, 19)), ('demo-1002', 35000, 10000, None, None, datetime.datetime(2026, 12, 22, 7, 17, 19)), ('demo-1003', 70000, 20000, None, None, datetime.datetime(2026, 12, 22, 7, 17, 19)))
     '''
@@ -83,13 +83,13 @@ def load( results ):                                            # 매개변수�
             )
             # [ (값, 값, 값), (), ..]
             params  = [
-                (user.credit_score, user_grade, user.user_id)
+                (user["credit_score"], user["grade"], user["user_id"])
                 for user in results
             ]
             cursor.executemany(sql, params)
             conn.commit()
-    except as e :
-        conn.roleback()
+    except Exception as e :
+        conn.rollback()
         print( "오류처리" , e ) 
     else:
         print( "정상처리" )
