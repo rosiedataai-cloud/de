@@ -78,8 +78,8 @@ def load( results ):                                            # 매개변수�
     try:
         with conn.cursor() as cursor:
             sql     = (
-                "update demo_credit_users "
-                "set credit_score=%s, grade=%s, where user_id=%s "
+                "UPDATE demo_credit_users "
+                "SET credit_score=%s, grade=%s WHERE user_id=%s "
             )
             # [ (값, 값, 값), (), ..]
             params  = [
