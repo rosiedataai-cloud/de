@@ -66,9 +66,9 @@ def predict( users:List[ReqData] ):                     # 요청 데이터 구�
     for user in users:                                  # 2) for문 뒤에 : 잊지마
         # 2-1. 고객 1명 정보에 대한 평가 진행 -> 임의의 공식 제공
         사전반영식 = (user.income//1000) * 10
-        credit_score = min( ramdom.randit(300, 600) + 사전반영식, 990 )
+        credit_score = min( random.randint(300, 600) + 사전반영식, 990 )
         # 삼항연산 : 참일때 값 if 조건식 else 거짓일 때 값
-        grade     = "S" if credit_score >= 980 else "A" if credit_score >= 900 else "B" if credit_score >= 600 else "C" 
+        grade     = "S" if credit_score >= 950 else "A" if credit_score >= 900 else "B" if credit_score >= 600 else "C" 
     #     if credit_score >= 950 :
     #         grade = "S"
     #     elif credit_score >= 900 :
