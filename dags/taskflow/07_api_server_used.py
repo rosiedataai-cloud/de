@@ -55,7 +55,7 @@ def api_server_used():
     load_user_task( results ) 
 
     # 6. 의존성, xcom을 사용하는 특성 활용
-    init >> users
+    creatd >> users
 
 # 7.
 api_server_used()
