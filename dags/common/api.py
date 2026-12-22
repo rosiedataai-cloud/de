@@ -1,3 +1,24 @@
 '''
 sql, 서버통신 등 필요한 모듈 제공
 '''
+# 1. 모듈 가져오기
+import json
+import os
+from urllib.request import Request, urlopen
+from airflow.providers.mysql.hooks.mysql import MySqlHook
+
+# 2. 전역변수
+API_SERVER_URL = "http://ai-api-server:8000/predict"    # host는 도커컴포즈의 서비스
+MYSQL_CONN_ID  = "mysql_default"                        # airflow 대시보드 사전 등록했음
+# 고객 테이블
+CREATE_USERS = """
+CREATE TABLE IF NOT EXISTS demo_credit_users (
+    user_id VARCHAR(50) PRIMARY KEY,
+    income INT NOT NULL,
+    loan_amt INT NOT NULL,
+    credit_score INT NULL,
+    grade VARCHAR(1) NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+"""
+# 3. 

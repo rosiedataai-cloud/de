@@ -23,7 +23,7 @@ KST = pendulum.timezone("Asia/Seoul") # 한국 표준시
     schedule       = "@daily",
     start_date     = pendulum.datetime(2026, 12, 20, tz=KST),
     catchup        = False,
-    tags           = ["multi-dag", "etl"] # 수정
+    tags           = ["api", "etl"] # 수정
 )
 def api_server_used():
     # 1. 고객 테이블 생성, 더미 데이터(기초 합성 데이터) 삽입
@@ -55,5 +55,6 @@ def api_server_used():
     init >> users
 
 # 7.
+api_server_used()
 
 
