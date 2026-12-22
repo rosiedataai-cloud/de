@@ -123,3 +123,6 @@ def json_to_csv( json_path ):
     
     # 4. csv 경로 반환
     return str(csv_path)
+
+def load_csv( csv_path ):
+    pass
