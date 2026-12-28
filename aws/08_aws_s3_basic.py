@@ -37,11 +37,16 @@ LOCAL_PATH       = f"/opt/airflow/dags/data/{UPLOAD_FILE_NAME}"     # 컨테이�
 )
 def aws_s3_basic():
 
-   # 3-1. TASK 정의
+    # 3-1. 오퍼레이터형 TASK 생성
+    upload_to_s3 = LocalFilesystemToS3Operator
 
-    # 3-2. TASK 생성
+    # 3-2. TASK flow 스타일 task 생성
+    @task
+    def check_s3():
+        pass
 
-    # 3-3. 의존성
+    # 3-3. 의존성, task flow 스타일의 task 생성
+    upload_to_s3 >> check_s3()
     pass
 
 # 4. DAG 객체 생성
