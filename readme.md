@@ -130,6 +130,14 @@ Fargate(python+ecs등) -> Kinesis -> firehose -> S3(Bronze Layer)
     - run-generator.bat|sh 위해서 사전 세팅
         - Docker 기반 구동 후 진행
         - 인프라 구성(테라폼), 이미지(로그 제네레이터 포함) 도커로 생성 > 푸시
+    - 처리 순서
+        - terraform init
+        - terraform apply
+            - ECR 저장소 생성
+            - ECS/Fargate 구동을 위한 세부 인프라 구성
+        - ECR 로그인
+        - Docker를 이용하여 Build
+        - ECR 이미지 Push
 
 - run-generator.bat|sh
     - fargate로 로그 생성 내용
