@@ -70,21 +70,82 @@ mysql> show tables;
 
 
 # AWS 연동
-- airflow 대시보드 > 홈 > 관리자 > + 커넥션 추가 > 커넥션 편집
-- 추가필드
+- airflow 대시보드 > 홈 > 관리자 > + 커넥션 추가 > 
+    ![alt text](image.png)
+- 추가 필드 
+```
     {"region_name":"ap-northeast-2"}
+```
 
 # S3
 - 데이터 레이크
-    - 다양한 데이터를 원본(원본에 가까운) 상태로 대규모 저장, 필요시 가공/분석할 수 있는 데이터 저장소
+    - 다양한 데이터를 원본(원본에 가까운) 상태로 대규모 저장, 필요시 가공/분석등 할수 있는 데이터 저장소
 - 어디서든 원하는 양의 데이터를 저장 및 검색
-- Amazon S3는 업계 최고의 확장성, 데이터 가용성, 보안 및 성능을 제공하는 객체 스토리지 서비스
-- S3의 모든 객체는 '버킷'에 저장
+- Amazon S3는 업계 최고의 확장성, 데이터 가용성, 보안 및 성능을 제공하는 객체 스토리지 서비스입니다.
+- S3의 모든 객체는 `버킷`에 저장
     - 계정당 버킷 1개씩 구성
-    - 버킷의 이름은 고유해야 한다(글로벌 전체 기준)
-    - 버킷 내의 특정 경로는 /가 아닌 경로명부터 작성
+    - 버킷의 이름은 고유해야 한다 (글로벌 전체 기준)
+    - 버킷내의 특정 경로는 /가 아닌 경로명부터 작성
         ```
-            bronze/     : O
-            /bronze/    : X => 경로가 2단계 생성됨 (2 depth)
+            bronze/  : O
+            /bronze/ : X  => 경로가 2단계 생성됨 (2 depth)
         ```
-        
+
+# AWS Fargate
+- ECS, EKS 내부에서 실행 환경에 대한 선택 옵션
+- 관리 콘솔이 AWS에서는 없음
+- 특징
+    - EC2와 같이 직접 구성 하는 서비스 x
+    - 이미지 생성 => ECR 등록 => 필요시 ECS를 이용하여 컨테이너 직접 실행 -> `서버리스` 방식으로 실행
+    - 비용 가장 저렴
+    - 구성 => 테라폼 구성 (인프라 구성)
+
+# 로그 생성기
+## 로그 포멧
+```json
+{
+  "schema_version": "1.0",
+  "record_type": "application_log",
+  "event_id": "...",
+  "trace_id": "...",
+  "run_id": "...",
+  "occurred_at": "2026-08-12T16:30:11.123+09:00",
+  "generated_at_utc": "2026-08-12T07:30:11.123+00:00",
+  "domain": "ecommerce",
+  "event_type": "order_created",
+  "service": {...},
+  "client": {...},
+  "request": {
+    "method": "POST",
+    "path": "/api/orders",
+    "request_bytes": 1234
+  },
+  "response": {
+    "status_code": 201,
+    "latency_ms": 287,
+    "response_bytes": 3590
+  },
+  "data": {... domain specific ...}  <- 도메인별로 커스텀 구성
+}
+```
+
+## 도메인별 이벤트
+| DOMAIN | 주요 이벤트 예시 |
+|---|---|
+| `ecommerce` | product_view, search, add_to_cart, checkout, order_created, payment_completed |
+| `finance` | account_login, balance_inquiry, card_payment, transfer, deposit, withdrawal |
+| `smartfactory` | sensor_reading, equipment_state, quality_inspection, alarm, maintenance_event |
+| `game` | login, session_heartbeat, match_started, match_finished, item_purchase, quest_completed |
+
+## 로그 발생
+- 고려 사항
+    - 실제 샘플 데이터, 발생 빈도 등 상황 사전에 인지하면 유리(실제적 데이터 구성)
+    - 시간대별 가중치 있을 수 있고
+    - 평일/주말 가중치
+    - 간헐적 부스터 발생(트래픽 상승)
+- 예
+    - 이커머스 : 점심/저녁 시간대 트래픽 증가, 주말 감소
+    - 금융 : 평일 주간 시간 증가, 주말 감소
+    - 팩토리 : 24시간 일정
+    - 게임 : 저녁/야간 피크, 주말 증가세
+    - 이른 트래픽은 2배, 3배 등 설정하여 가중 처리 필요
