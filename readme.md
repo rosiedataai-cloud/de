@@ -167,3 +167,16 @@ L generator
   L Dockerfile              # 이미지 구성을 위한 도커 파일
   L requirements.txt        # 설치 패키기     
 ```
+# 인프라 구성
+- variables.tf  : 리전, 프로젝트명, ..
+- version.tf    : 버전
+- provider.tf   : 공급자 (aws)
+- locals.tf     : 반복 데이터, 가공값
+- vpc.tf        : 네트워크    
+- sg.tf         : 보안 그룹
+- iam.tf        : 실행환경 fargate가 ecr에서 이미지 획득, cloudwatch에 로그 기록 -> 권한 부여    
+- logs.tf       : cloudwatch에 로그 그룹을 생성하여 저장(추후 데이터 파이프라인 구성시 제외) -> 모니터링
+- ecr.tf        : 로그 생성기를 가진 이미지(도커로 생성) 저장하는 저장소
+- ecs.tf        : elastic container service. 클러스터를 구성. 이미지를 가져와서 컨테이너가 구동되는 실행 환경(=fargate) 제공 
+                    -> 1회성(서버리스, 상시 운영 x -> 비용 저렴) 완전 관리형 컨테이너    
+- output.tf     : 각종 정보 출력
