@@ -125,4 +125,37 @@ Fargate(python+ecs등) -> Kinesis -> firehose -> S3(Bronze Layer)
 
 # 샘플 (금융, 60초 동안 발생, 초당 5건 발생, 오염데이터 2% 발생, 출력은 both, 스케일 1)
 .\scripts\run-local.bat finance 60 5 0.02 both 1
+
+- setup.bat|sh
+    - run-generator.bat|sh 위해서 사전 세팅
+        - Docker 기반 구동 후 진행
+        - 인프라 구성(테라폼), 이미지(로그 제네레이터 포함) 도커로 생성 > 푸시
+
+- run-generator.bat|sh
+    - fargate로 로그 생성 내용
+
+```
+# 로그 제네레이터 구조
+```
+/
+L generator
+  L app                     # 실제 제네레이터 구성 코드
+    L domains               
+      L __init__.py
+      L ecommerce.py        # 이커머스 도메인 제네레이터
+      L finance.py          # 금융 도메인 제네레이터
+      L game.py             # 게임 도메인 제네레이터    
+      L smartfactory.py     # 스마트팩토리 도메인 제네레이터
+
+    L __init__.py
+    L main.py               # 전체 실행, 제어 담당, 엔트리포인트
+    L config.py             # 환경 변수, 설정 등 관리 담당
+    L common.py             # 공통 로그 필드 생성
+    L corruption.py         # 오염데이터 생성
+    L traffic.py            # 데이터 발생 속도 제어
+    L output.py             # 데이터 출력 및 전송 -> 파이프 연결
+    L 
+
+  L Dockerfile              # 이미지 구성을 위한 도커 파일
+  L requirements.txt        # 설치 패키기     
 ```
