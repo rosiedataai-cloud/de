@@ -149,3 +149,23 @@ mysql> show tables;
     - 팩토리 : 24시간 일정
     - 게임 : 저녁/야간 피크, 주말 증가세
     - 이른 트래픽은 2배, 3배 등 설정하여 가중 처리 필요
+
+## 오염 데이터
+- 비율 지정 => 3% 비율로 생산 등 구성 가능
+- 오염 유형 
+```
+missing_field
+null_required
+wrong_type
+invalid_timestamp
+numeric_outlier
+invalid_enum
+negative_latency
+duplicate
+malformed_json
+```
+
+# 로그 발생기 + 데이터 파이프라인 연결
+```
+
+```
