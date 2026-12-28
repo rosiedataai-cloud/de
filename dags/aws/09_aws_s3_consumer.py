@@ -22,18 +22,18 @@ LOCAL_PATH  = f"/opt/airflow/dags/data/{UPLOAD_FILE_NAME}" # 컨테이너 내부
 
 # 3. DAG 정의
 @dag(
-     dag_id         = "09_aws_producer",                # 수정
-     description    = "csv 동적 생성(데이터) 후 s3 업로드",  # 수정
-     default_args   = {
+    dag_id         = "09_aws_producer",                # 수정
+    description    = "csv 동적 생성(데이터) 후 s3 업로드",  # 수정
+    default_args   = {
         "owner"             : "ai-cp2-11",
         "depends_on_past"   : False,      
         "retries"           : 1,          
         "retry_delay"       : timedelta(minutes=1),
-     },
-     schedule       = "@daily",
-     start_date     = pendulum.datetime(2026, 12, 20, tz=KST),
-     catchup        = False,
-     tags           = ["s3", "aws", "producer"] # 수정
+    },
+    schedule       = "@daily",
+    start_date     = pendulum.datetime(2026, 12, 20, tz=KST),
+    catchup        = False,
+    tags           = ["s3", "aws", "producer"] # 수정
 )
 def aws_s3_producer():
     # 3-1. TASK 선언 및 생성
