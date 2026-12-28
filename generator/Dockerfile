@@ -6,9 +6,12 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-WORKDIR /app
+# 이게 중요한거임
+WORKDIR /app 
+
 
 COPY requirements.txt .
+# requirements 설치
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 소스카피

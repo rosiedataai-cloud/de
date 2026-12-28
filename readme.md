@@ -113,3 +113,16 @@ File/Batch         AWS Stream       Event Stream
 ```
 Fargate(python+ecs등) -> Kinesis -> firehose -> S3(Bronze Layer)
 ```
+
+# 스크립트
+- run-local.bat|sh
+    - 로컬 PC에서 로그 생성
+```
+# 구동
+# cmd
+.\scripts\run-local.bat [domain] [duration] [rps] [corruption] [output] [time_scale]
+./scripts/run-local.sh [domain] [duration] [rps] [corruption] [output] [time_scale]
+
+# 샘플 (금융, 60초 동안 발생, 초당 5건 발생, 오염데이터 2% 발생, 출력은 both, 스케일 1)
+.\scripts\run-local.bat finance 60 5 0.02 both 1
+```
