@@ -1,3 +1,14 @@
+'''
+# 목표
+- 다양한 도메인에 대한 실제적인 로그 생성기
+- Fargate + ECR + ECS를 이용하여 로그 발생(서버리스)
+- 스크립트를 통해서 구동/중지/옵션부여 등 
+- 인프라 구성은 테라폼으로 진행
+- 로그는 Cloudwatch에 기록 -> s3등 확장(다른 브런치)
+- 실제 => 클라이언트/공장 등 -> 서비스 -> 로그 -> 수집
+- `log_gen(시뮬레이터)` > bronze 단계 구성(kinesis, firehose, s3) > silver 단계 구성 (pandas/spark등 활용, s3, flink/lambda) > gold 단계 구성 (athena, openserch) 
+'''
+
 # AWS Fargate
 - ECS, EKS 내부에서 실행 환경에 대한 선택 옵션
 - 관리 콘솔이 AWS에서는 없음
