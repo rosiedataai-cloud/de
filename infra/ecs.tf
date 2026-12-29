@@ -18,4 +18,12 @@ resource "aws_ecs_task_definition" "generator" {
   # none         : 네트워크 사용 X
   network_mode = "awsvpc"
 
+  # 컴퓨터 용량 지정
+  cpu = tostring(var.task_cpu)
+  memory = tostring(var.task_memory)
+  execution_role_arn = 
+  runtime_platform {
+    
+  }
+  container_definitions = jsonencode()
 }
