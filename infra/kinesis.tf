@@ -4,4 +4,13 @@
 # [v]프로비저닝 : 데이터 트레픽양 예측하여서 샤드수 고정
 resource "aws_kinesis_stream" "logs" {
   name = local.Kinesis_stream_name
+  # 구성방식
+  stream_mode_details {
+    # 프로비저닝 모드로 구성 => 샤드 직접 지정
+    stream_mode = "PROVISIONED"
+  }
+  # 샤드 수 설정
+  shard_count = var.kinesis_shard_count
+  # kinesis -> firehose로 전송하는 데이터가 전송이 안됐다면 언제까지 보관할 것인가?
+  retention_period = var.kinesis_retention_hour
 }

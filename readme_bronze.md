@@ -47,10 +47,10 @@
 # 인프라 구성 (업데이트)
 ```
 - 기존 => 관련된 인프라 요소 수정
-    - variables.tf      # 수정/추가
+    - variables.tf       # 수정/추가
     - [v]version.tf    
-    - [v]provider.tf   # 1. 수정/추가
-    - locals.tf         # 수정/추가
+    - [v]provider.tf    # 1. 수정/추가
+    - [v]locals.tf      # 4. 수정/추가
     - [v]vpc.tf          
     - [v]sg.tf         
     - iam.tf            # 수정/추가 (firehose 관련, ecs task -> kinesis put)  
@@ -59,9 +59,9 @@
     - ecs.tf            # 수정/추가    
     - output.tf         # 수정/추가
 - 추가
-    - kinesis.tf        # 3. 신규 구성
+    - [v]kinesis.tf     # 3. 신규 구성
     - firehose.tf
-    - [v]s3.tf         # 2. 신규 구성
+    - [v]s3.tf          # 2. 신규 구성
 ```
 
 # 로그 제네레이터
