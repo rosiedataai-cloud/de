@@ -73,7 +73,7 @@ class JsonlOutput:
         if self._kinesis:
             self._kinesis.put_record(
                 StreamName = self.kinesis_stream_name,              # 대상 kinesis 이름
-                Data = (line+"\n").encode('utf-8')                  # 데이터(로그)
+                Data = (line+"\n").encode('utf-8'),                 # 데이터(로그)
                 PartitionKey = str(event.get("domain", "default"))  # 도메인값 설정
             )
 
