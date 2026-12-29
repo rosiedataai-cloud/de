@@ -103,7 +103,7 @@ data "aws_iam_policy_document" "ecs_task_kinesis" {
       # 특정 리소스에 대해서만 권한 부여
       aws_kinesis_stream.logs.arn
     ]
-  }  
+  }
 }
 resource "aws_iam_role_policy" "ecs_task_kinesis" {
   name   = "${var.project_name}-kinesis-write"
