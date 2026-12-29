@@ -19,6 +19,6 @@ locals {
   log_group_name = "/ecs/${var.project_name}"
 
   # [브론즈 추가] Kinesis 이름
-  kinesis_stream_name = "${var.project_name}=kinesis"
-  firehose_name       = "${var.project_name}=firehose"
+  kinesis_stream_name = "${var.project_name}-kinesis"
+  firehose_name       = "${var.project_name}-firehose"
 }

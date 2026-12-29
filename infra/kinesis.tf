@@ -3,7 +3,7 @@
 # 온디맨드 : 데이터 트레픽양 예측 못함 => 자동 샤드수를 조정
 # [v]프로비저닝 : 데이터 트레픽양 예측하여서 샤드수 고정
 resource "aws_kinesis_stream" "logs" {
-  name = local.Kinesis_stream_name
+  name = local.kinesis_stream_name
   # 구성방식
   stream_mode_details {
     # 프로비저닝 모드로 구성 => 샤드 직접 지정
