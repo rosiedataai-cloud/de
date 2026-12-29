@@ -91,7 +91,6 @@ malformed_json
 
 # 로그 발생기 + 데이터파이프라인 연결
 ```
-```
               Data Source Simulator
               Fargate + Python/Faker /  E`L`K, E`F`K
                       │ <- (다양한 출력 방향으로 전개)
