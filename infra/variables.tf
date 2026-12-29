@@ -35,3 +35,9 @@ variable "task_memory" {
   description = "Mib"
   type        = number
 }
+# 이미지의 태그 -> latest 최근
+variable "image_tag" {
+  default     = "latest"
+  description = "task가 정의될 때 참고하는 태그명, 가장 최신을 의미"
+  type        = string
+}
