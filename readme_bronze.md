@@ -49,7 +49,7 @@
 - 기존 => 관련된 인프라 요소 수정
     - variables.tf  # 수정/추가
     - version.tf    
-    - provider.tf   # 수정/추가
+    - provider.tf   # 1. 수정/추가
     - locals.tf     # 수정/추가
     - vpc.tf          
     - sg.tf         
@@ -61,7 +61,7 @@
 - 추가
     - kinesis.tf
     - firehose.tf
-    - s3.tf
+    - s3.tf         # 2. 신규 구성
 ```
 
 # 로그 제네레이터
