@@ -13,3 +13,9 @@ output "cloudwatch_log_group" {
 output "ecs_task_definition_arn" {
     value = aws_ecs_task_definition.generator.arn
 }
+output "security_group_id" {
+    value = aws_security_group.fargate.id
+}
+output "public_subnet_ids" {
+    value = aws_subnet.public[*].id
+}
