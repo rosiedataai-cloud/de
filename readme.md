@@ -187,7 +187,31 @@ L generator
   - 로컬 PC에서 .\scripts\run-local.bat 구동 테스트 OK
   - 인프라 구성 plan OK
 - 세팅 (프로젝트 루트에서 진행)
+```
   .\scripts\setup.bat 
   ./scripts/setup.sh
+```
+- terraform init
+- terraform apply
+  - ecr repository 생성
+  - ecs/fargate 관련 인프라 구성
+- ECR 로그인
+- Docker를 이용하여 이미지 Build
+- ECR에 태그 latest인 이미지를 push
 
+# 로그 발생
+- 사용법
+```
+  .\scripts\run-generator.bat [domain] [duration] [rps] [corruption] [task_count] [region] [time-scale]
+  ./scripts/run-generator.sh [domain] [duration] [rps] [corruption] [task_count] [region] [time-scale]
+```
+- 샘플
+```
+.\scripts\run-generator.bat ecommerce 10 5 0.01 1 ap-northeast-2 1
+```
+# 삭제 (위치에 따라 명령 옵션 조절)
+```
+# ~/infra 에서 아래 명령
+terraform destroy
+```
  
