@@ -45,7 +45,7 @@ resource "aws_iam_role" "firehose_role" {
 }
 
 # firehose는 입력으로 kinesis(로부터 읽고), 출력으로 s3(에게 저장/전송), 권한
-data "aws_iam_policy_document" "kinesis_firehose_s3_assume" {
+data "aws_iam_policy_document" "kinesis_firehose_s3_policy" {
   # kinesis 읽기 권한
   statement {
     effect  = "Allow" # 허가
@@ -76,3 +76,12 @@ data "aws_iam_policy_document" "kinesis_firehose_s3_assume" {
     ]    
   }  
 }
+# firehose_role에 kinesis_firehose_s3_policy를 연결하여 해당 role이 모두 사용할 수 있도록 구성
+resource "aws_iam_role_policy" "firehose" {
+  name = "${var.project_name}-kinesis-firehose-s3-policy"
+  role = aws_iam_role.firehose_role.id
+  policy = data.aws_iam_policy_document.kinesis_firehose_s3_policy.json
+}
+
+
+# ecs task -> kinesis 로그 전송 role, policy 추가 (쓰기 권한)
