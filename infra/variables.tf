@@ -1,5 +1,5 @@
 variable "aws_region" {
-  default     = "ap-southeast-2"
+  default     = "ap-northeast-2"
   description = "AWS내 구성된 인프라의 리전"
   type        = string
 }

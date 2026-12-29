@@ -7,6 +7,11 @@
 - 로그는 Cloudwatch에 기록 -> s3등 확장(다른 브런치)
 - 실제 => 클라이언트/공장 등 -> 서비스 -> 로그 -> 수집
 - `log_gen(시뮬레이터)` > bronze 단계 구성(kinesis, firehose, s3) > silver 단계 구성 (pandas/spark등 활용, s3, flink/lambda) > gold 단계 구성 (athena, openserch) 
+- log_gen 브런치 목표 인프라
+  ```
+  로그 발생 -> ecs에서 task 가동 -> aws ecs run-task ... 
+  ```
+
 '''
 
 # AWS Fargate
