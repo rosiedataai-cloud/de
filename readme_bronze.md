@@ -63,3 +63,19 @@
     - firehose.tf
     - s3.tf
 ```
+
+# 로그 제네레이터
+- ECS Task -> Kinesis 전송 -> 필요 패키지 추가
+- 패키지 추가
+    ```
+    boto3 # AWS SDK 패키지
+    ```
+- requirements.txt
+    - `boto3` 추가
+- 영향을 받는 py들 일부 조정
+    - config.py
+        - 환경변수
+    - output.py
+        - 출력의 방향을 kinesis 추가
+    - main.py
+        - 매개변수 조정
