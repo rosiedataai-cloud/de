@@ -1,13 +1,11 @@
-
-# Fargate는 ECR에서 TASK 생성 > 로그 발생 > Cloudwatch에 저장
-# 권한 : ECR에 등록된 이미지 -> PUSH. Cloudwatch에 저장
+# Fargate는 ECR TASK 생성 > 로그 발생 > Cloudwatch에 저장
+# 권한 : ECR에 등록된 이미지 -> PUSH, Cloudwatch에 저장
 
 # 1. aws_iam_policy_document 정책 조회(data)
 data "aws_iam_policy_document" "ecs_tasks_assume" {
   statement {
     effect  = "Allow" # 허가
     actions = ["sts:AssumeRole"]
-    # EKS 서비스에서만 해당 역활을 사용하도록 허가
     principals {
       type        = "Service"
       identifiers = ["ecs-tasks.amazonaws.com"]
@@ -17,11 +15,12 @@ data "aws_iam_policy_document" "ecs_tasks_assume" {
 
 # 2. aws_iam_role 역활 생성(resource)
 resource "aws_iam_role" "ecs_role" {
-  name               = "${var.project_name}-ecs-role"
+  name               = "${var.project_name}-ecs_role"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
 }
 
 # 3. aws_iam_role_policy_attachment 추가정책 role 연결(resource)
+# 
 resource "aws_iam_role_policy_attachment" "ecs_attachment" {
   role = aws_iam_role.ecs_role.name
   # aws가 사전에 준비해둔 정책을 연결하여 필요로하는 모든 권한을 획득
@@ -34,7 +33,6 @@ data "aws_iam_policy_document" "firehose_assume" {
   statement {
     effect  = "Allow" # 허가
     actions = ["sts:AssumeRole"]
-    # EKS 서비스에서만 해당 역활을 사용하도록 허가
     principals {
       type        = "Service"
       identifiers = ["firehose.amazonaws.com"]
@@ -44,4 +42,37 @@ data "aws_iam_policy_document" "firehose_assume" {
 resource "aws_iam_role" "firehose_role" {
   name               = "${var.project_name}-firehose-role"
   assume_role_policy = data.aws_iam_policy_document.firehose_assume.json
+}
+
+# firehose는 입력으로 kinesis(로부터 읽고), 출력으로 s3(에게 저장/전송), 권한
+data "aws_iam_policy_document" "kinesis_firehose_s3_assume" {
+  # kinesis 읽기 권한
+  statement {
+    effect  = "Allow" # 허가
+    actions = [
+      "kinesis:DescribeStream",
+      "kinesis:GetShardIterator",
+      "kinesis:GetRecords",
+      "kinesis:ListShards"
+    ]
+    resources = [
+      # 특정 리소스에 대해서만 권한 부여
+      aws_kinesis_stream.logs.arn
+    ]
+  }
+  # s3 쓰기 권한
+  statement {
+    effect  = "Allow" # 허가
+    actions = [
+      "s3:AbortMultipartUpload",
+      "s3:GetBucketLocation",
+      "s3:ListBucket",
+      "s3:PutObject"
+    ]
+    resources = [
+      # 해당 버킷에만 쓰기 권한 
+      aws_s3_bucket.data.arn,
+      "${aws_s3_bucket.data.arn}/*" # 해당 버킷 이하 모든 경로
+    ]    
+  }  
 }
