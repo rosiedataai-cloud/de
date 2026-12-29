@@ -175,8 +175,19 @@ L generator
 - [v]vpc.tf        : 네트워크    
 - [v]sg.tf         : 보안 그룹
 - [v]iam.tf        : 실행환경 fargate가 ecr에서 이미지 획득, cloudwatch에 로그 기록 -> 권한 부여    
-- logs.tf          : cloudwatch에 로그 그룹을 생성하여 저장(추후 데이터 파이프라인 구성시 제외) -> 모니터링
-- ecr.tf           : 로그 생성기를 가진 이미지(도커로 생성) 저장하는 저장소
-- ecs.tf           : elastic container service. 클러스터를 구성. 이미지를 가져와서 컨테이너가 구동되는 실행 환경(=fargate) 제공 
+- [v]logs.tf          : cloudwatch에 로그 그룹을 생성하여 저장(추후 데이터 파이프라인 구성시 제외) -> 모니터링
+- [v]ecr.tf           : 로그 생성기를 가진 이미지(도커로 생성) 저장하는 저장소
+- [v]ecs.tf           : elastic container service. 클러스터를 구성. 이미지를 가져와서 컨테이너가 구동되는 실행 환경(=fargate) 제공 
                     -> 1회성(서버리스, 상시 운영 x -> 비용 저렴) 완전 관리형 컨테이너    
-- output.tf        : 각종 정보 출력
+- [v]output.tf        : 각종 정보 출력
+
+
+# 세팅
+- 조건
+  - 로컬 PC에서 .\scripts\run-local.bat 구동 테스트 OK
+  - 인프라 구성 plan OK
+- 세팅 (프로젝트 루트에서 진행)
+  .\scripts\setup.bat 
+  ./scripts/setup.sh
+
+ 

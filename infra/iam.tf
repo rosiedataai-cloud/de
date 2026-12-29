@@ -25,5 +25,5 @@ resource "aws_iam_role" "ecs_role" {
 resource "aws_iam_role_policy_attachment" "ecs_attachment" {
   role = aws_iam_role.ecs_role.name
   # aws가 사전에 준비해둔 정책을 연결하여 필요로하는 모든 권한을 획득
-  policy_arn = "arn:aws:iam::aws:policy/service_role/AmazonECSTaskExecutionRolePolicy"
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
