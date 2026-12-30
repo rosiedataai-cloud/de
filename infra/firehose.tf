@@ -22,7 +22,7 @@ resource "aws_kinesis_firehose_delivery_stream" "logs" {
     buffering_size     = var.firehose_buffer_size
     buffering_interval = var.firehose_buffer_interval
     # 데이터 레코드 압축( 혹은 비압축)
-    #compression_format = "UNCOMPRESSED" # 원본 그대로 저장
+    #compression_format = "UNCOMPRESSED" # 원본 그대로 저장 (jsonl)
     compression_format = "GZIP" # 압축
     # 시간대
     custom_time_zone = "Asia/Seoul"

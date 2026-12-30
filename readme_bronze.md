@@ -24,7 +24,7 @@
                                         │
                                         │
                                         ↓
-                                       Firehose : 버퍼 구성 => s3에게 put
+                                       Firehose  : 버퍼 구성 => s3에게 put (gzip 압축하여 저장(원본:jsonl))
                                         ↓
                                        S3 : (출력) bronze layer (메달리온 아킥텍처 기반)
                                       
