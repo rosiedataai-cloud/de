@@ -75,7 +75,7 @@ data "aws_iam_policy_document" "firehose_rejected_assume" {
   }
 }
 resource "aws_iam_role" "rejected_firehose_role" {
-  name               = "${var.project_name}-firehose-role"
+  name               = "${var.project_name}-firehose-rejected-role"
   assume_role_policy = data.aws_iam_policy_document.firehose_rejected_assume.json
 }
 data "aws_iam_policy_document" "rejected_policy" {
@@ -90,7 +90,7 @@ data "aws_iam_policy_document" "rejected_policy" {
     ]
     resources = [
       # 특정 리소스에 대해서만 권한 부여
-      aws_kinesis_stream.logs.arn
+      aws_kinesis_stream.rejected.arn
     ]
   }
   # s3 쓰기 권한
@@ -110,7 +110,7 @@ data "aws_iam_policy_document" "rejected_policy" {
   }
 }
 resource "aws_iam_role_policy" "firehose_rejected" {
-  name   = "${var.project_name}-kinesis-firehose-s3-policy"
+  name   = "${var.project_name}-firehose-rejected-policy"
   role   = aws_iam_role.rejected_firehose_role.id
   policy = data.aws_iam_policy_document.rejected_policy.json
 }

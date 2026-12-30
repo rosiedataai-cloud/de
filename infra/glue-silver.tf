@@ -12,13 +12,13 @@ resource "aws_glue_catalog_table" "silver" {
   database_name = aws_glue_catalog_database.silver.name
   table_type    = "EXTERNAL_TABLE" # 테이블의 원데이터는 => s3에 존재 => 외부에 존재함
   # 2. 파라미터 지정
-  parameters    = {
+  parameters = {
     # 실 데이터가 glue 외부에 있다는 설정
-    EXTERNAL              = "TRUE"
+    EXTERNAL = "TRUE"
     # parquet 압축 형식, SNAPPY(빠른 속도에 초점을 맞춘 데이터 압축 라이브러리)
     "parquet.compression" = "SNAPPY"
     # 파티션을 활성화 하겠다, 파티션되어서 데이터는 저장되어 있다 
-    "projection.enabled"  = "true"
+    "projection.enabled" = "true"
 
     # 컬럼(처럼 보이지만) -> 파티션 정보(4가지 year, month, day, hour) -> 타입 값 범위 지정 
     "projection.year.type"  = "integer"
@@ -42,17 +42,17 @@ resource "aws_glue_catalog_table" "silver" {
   # 3. 실제 데이터의 위치, 형식, 스키마 등등 정보 세팅 -> 진짜 컬럼
   storage_descriptor {
     # 데이터가 저장되는 실제 경로의 root
-    location        = "s3://${aws_s3_bucket.data.bucket}/silver/"
+    location = "s3://${aws_s3_bucket.data.bucket}/silver/"
     # parquet 형식을 지정. s3에 저장디는 파일의 형태
-    input_format    = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
-    output_format   = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
+    input_format  = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
+    output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
     # parquet 형식 기반 내부 압축은 SNAPPY 포맷 적용 -> 압축 사용 표기
     compressed = true
 
     # parquet 파일과 glue/athena 등 테이블 간 데이터 구조를 해석하는 역할
     ser_de_info {
       # 식별용 이름
-      name                  = "silver-parquet"
+      name = "silver-parquet"
       # 데이터 해석용 지정 ser: 직렬 de: 역직렬 => 해석용 라이브러리
       serialization_library = "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
     }
@@ -142,18 +142,18 @@ resource "aws_glue_catalog_table" "silver" {
   #    열 검색을 위해서 파티션 설정 => 키 등록
   partition_keys {
     name = "year"
-    type = string
+    type = "string"
   }
   partition_keys {
     name = "month"
-    type = string
+    type = "string"
   }
   partition_keys {
     name = "day"
-    type = string
+    type = "string"
   }
   partition_keys {
     name = "hour"
-    type = string
+    type = "string"
   }
 }
