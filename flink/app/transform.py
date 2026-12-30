@@ -121,13 +121,26 @@ def _validate_event(event: dict) -> Optional[str]:
         return "invalid_timestamp"
 
     # -----------------------------------------------------
-    # [추가] latency_ms 타입 및 음수 검사
+    # [수정] latency_ms 타입 및 음수 검사
     # -----------------------------------------------------
+    # latency_ms는 최상위가 아니라 response 안쪽에 들어 있음
+    #   예: "response": {"status_code": 200, "latency_ms": 120, ...}
+    # 기존 코드는 event 최상위에서 찾아서 검사가 한 번도 실행되지 않았음
 
-    # latency_ms가 있는 이벤트에 대해서만 검사
-    if "latency_ms" in event:
+    # response 칸을 꺼냄 (없으면 None)
+    response = event.get("response")
 
-        latency = event["latency_ms"]
+    # response가 있는데 dict(중괄호 묶음)가 아니면 Reject
+    if response is not None and not isinstance(response, dict):
+        return "wrong_type:response"
+
+    # response가 없으면 빈 dict로 취급 (기존처럼 latency_ms가 있을 때만 검사)
+    response = response or {}
+
+    # response 안에 latency_ms가 있는 이벤트에 대해서만 검사
+    if "latency_ms" in response:
+
+        latency = response["latency_ms"]
 
         # latency 값이 null인 경우
         if latency is None:
@@ -137,13 +150,15 @@ def _validate_event(event: dict) -> Optional[str]:
         if isinstance(latency, bool):
             return "wrong_type:latency_ms"
 
-        # int 또는 float가 아니면 Reject
+        # [수정] 정수(int)가 아니면 Reject
+        # Glue 스키마가 latency_ms:bigint(정수)이므로 float(120.5)도 Reject
         #
         # 예:
         # "120ms"
         # "fast"
         # [120]
-        if not isinstance(latency, (int, float)):
+        # 120.5
+        if not isinstance(latency, int):
             return "wrong_type:latency_ms"
 
         # latency는 음수가 될 수 없으므로 Reject
