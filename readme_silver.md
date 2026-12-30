@@ -3,7 +3,7 @@
 # → ← ↑ ↓
 로그 생성기 (fargate, ECS)
         ↓
-    Kinesis → firehose  →  s3 bronze (raw data) : 원본 데이터 보관 (기간 설정->정책)        
+    Kinesis → firehose  →  s3 bronze (raw data) : 원본 데이터 보관 (기간 설정->정책) .gzip       
         ↓
      flink → 비정상 데이터 Kinesis → firehose → s3 rejected
      (검증/정제/변환등 전처리 수행, 실시간 스트리밍에서 데이터 전처리 수행 서비스)
@@ -12,12 +12,59 @@
         ↓
      firehose (용량, 시간 설정에 따라 지연 발생)
         ↓
-     s3 silver (transform data) : 전처리된 데이터 보관 -> 골드로 진행 단계
+     s3 silver (transform data) : 전처리된 데이터 보관 -> 골드로 진행 단계, parquet 저장 ← 스키마 필요(glue 이용)
+```
+```
+[AWS ECR]
+ Docker Image
+      │
+      ▼
+[ECS / Fargate]
+ Python 로그 생성기
+ 정상 데이터 + 오염 데이터 생성
+      │
+      ▼
+[Kinesis Data Streams - Raw]
+      │
+      ├── [Firehose - Bronze]
+      │         │
+      │         ▼
+      │    [S3 - Bronze]
+      │     원본 데이터 / GZIP
+      │
+      └── [Apache Flink 1.20]
+                 │
+                 │ 데이터 검증 및 정제
+                 │
+                 ├── 정상 데이터
+                 │       │
+                 │       ▼
+                 │   [Kinesis - Silver]
+                 │       │
+                 │       ▼
+                 │   [Firehose - Silver] ◀── [Glue Data Catalog]
+                 │       │                    스키마 정의
+                 │       │ JSON → Parquet
+                 │       ▼
+                 │   [S3 - Silver]
+                 │    정제 데이터 / Parquet(Snappy)
+                 │
+                 └── 오염 데이터
+                         │
+                         ▼
+                     [Kinesis - Rejected]
+                         │
+                         ▼
+                     [Firehose - Rejected]
+                         │
+                         ▼
+                     [S3 - Rejected]
+                      오염 데이터 / GZIP
 ```
 
 # flink
 - 대상 : `실시간`/대용량 스트리밍 데이터
-- 목표 : 실행 가능한 분석 정보를 확보하기 위해 데이터 전처리/정제등 작업 수행
+- 목표 : 실행 가능한 분석 정보를 확보하기 위해 데이터 전처리/정제 등 작업 수행
 - 특징 : 
     - 거의 지연 없다, 실시간 처리
     - 실시간 스트림 처리: Kinesis에서 들어오는 데이터를 계속 읽으면서 즉시 처리
