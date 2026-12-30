@@ -39,9 +39,94 @@ resource "aws_glue_catalog_table" "silver" {
     # 파티션 s3 경로 규칙 => ${year}를 통째로 전달하기 위해 $를 다시 붙임 $${year}
     "storage.location.template" = "s3://${aws_s3_bucket.data.bucket}/silver/year=$${year}/month=$${month}/day=$${day}/hour=$${hour}"
   }
-  # 3. 실제 데이터의 위치, 형식, 스키마 등등 정보 세팅
+  # 3. 실제 데이터의 위치, 형식, 스키마 등등 정보 세팅 -> 진짜 컬럼
   storage_descriptor {
-    
+    location = "s3://${aws_s3_bucket.data.bucket}/silver/"
+
+    input_format  = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
+    output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
+
+    compressed = true
+
+    ser_de_info {
+      name                  = "silver-parquet"
+      serialization_library = "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+    }
+
+    columns {
+      name = "schema_version"
+      type = "string"
+    }
+
+    columns {
+      name = "record_type"
+      type = "string"
+    }
+
+    columns {
+      name = "event_id"
+      type = "string"
+    }
+
+    columns {
+      name = "trace_id"
+      type = "string"
+    }
+
+    columns {
+      name = "run_id"
+      type = "string"
+    }
+
+    columns {
+      name = "occurred_at"
+      type = "string"
+    }
+
+    columns {
+      name = "generated_at_utc"
+      type = "string"
+    }
+
+    columns {
+      name = "domain"
+      type = "string"
+    }
+
+    columns {
+      name = "event_type"
+      type = "string"
+    }
+
+    columns {
+      name = "service"
+      type = "struct<name:string,environment:string,instance_id:string>"
+    }
+
+    columns {
+      name = "client"
+      type = "struct<ip:string,user_agent:string,device_id:string>"
+    }
+
+    columns {
+      name = "request"
+      type = "struct<method:string,path:string,request_bytes:bigint>"
+    }
+
+    columns {
+      name = "response"
+      type = "struct<status_code:int,latency_ms:bigint,response_bytes:bigint>"
+    }
+
+    columns {
+      name = "data"
+      type = "struct<user_id:string,session_id:string,product_id:string,category:string,quantity:bigint,unit_price:bigint,currency:string,campaign:string,keyword:string,result_count:bigint,order_id:string,total_amount:bigint,payment_method:string,payment_result:string,transaction_id:string,customer_id:string,account_id:string,channel:string,risk_score:double,amount:bigint,merchant_id:string,merchant_category:string,authorization_result:string,destination_bank:string,destination_account_token:string,transfer_result:string,balance:bigint,auth_method:string,login_result:string,player_id:string,server_region:string,player_level:bigint,ping_ms:bigint,platform:string,match_id:string,mode:string,party_size:bigint,result:string,score:bigint,duration_seconds:bigint,item_id:string,currency_type:string,purchase_result:string,quest_id:string,reward_xp:bigint,reward_gold:bigint,plant_id:string,line_id:string,equipment_id:string,equipment_type:string,message_id:string,temperature_c:double,vibration_mm_s:double,pressure_bar:double,rpm:bigint,state:string,runtime_seconds:bigint,lot_id:string,sample_size:bigint,defect_count:bigint,quality_result:string,alarm_code:string,severity:string,acknowledged:boolean,maintenance_type:string,technician_id:string,downtime_minutes:bigint>"
+    }
+
+    columns {
+      name = "_silver"
+      type = "struct<layer:string,processor:string,schema_version:string,processed_at:string>"
+    }
   }
   # 4. 키 설정 (파티션으로 데이터가 배치 => year, month, day, hour => 열검색 사용 적절 구성)
   partition_keys {}
