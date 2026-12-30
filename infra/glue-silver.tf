@@ -13,10 +13,14 @@ resource "aws_glue_catalog_table" "silver" {
   table_type    = "EXTERNAL_TABLE" # 테이블의 원데이터는 => s3에 존재 => 외부에 존재함
   # 2. 파라미터 지정
   parameters    = {
+    # 실 데이터가 glue 외부에 있다는 설정
     EXTERNAL              = "TRUE"
+    # parquet 압축 형식, SNAPPY(빠른 속도에 초점을 맞춘 데이터 압축 라이브러리)
     "parquet.compression" = "SNAPPY"
+    # 파티션을 활성화 하겠다, 파티션되어서 데이터는 저장되어 있다 
     "projection.enabled"  = "true"
 
+    # 컬럼(처럼 보이지만) -> 파티션 정보(4가지 year, month, day, hour) -> 타입 값 범위 지정 
     "projection.year.type"  = "integer"
     "projection.year.range" = "2026,2040"
 
@@ -32,6 +36,7 @@ resource "aws_glue_catalog_table" "silver" {
     "projection.hour.range"  = "0,23"
     "projection.hour.digits" = "2"
 
+    # 파티션 s3 경로 규칙 => ${year}를 통째로 전달하기 위해 $를 다시 붙임 $${year}
     "storage.location.template" = "s3://${aws_s3_bucket.data.bucket}/silver/year=$${year}/month=$${month}/day=$${day}/hour=$${hour}"
   }
   # 3. 실제 데이터의 위치, 형식, 스키마 등등 정보 세팅
