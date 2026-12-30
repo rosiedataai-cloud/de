@@ -1,6 +1,6 @@
-# [실버 추가] flink 관련 권한, 실버-리젝 등 관련된 firehose 관련 역할/권한
+# [실버 추가] flink 관련 권한, 실버.리젝등 관련된 firehose 관련 역활/권한
 
-# 실버레이어의 정상 데이터용
+# 실버 레이어의 정상 데이터용
 data "aws_iam_policy_document" "firehose_silver_assume" {
   statement {
     effect  = "Allow" # 허가
@@ -46,24 +46,24 @@ data "aws_iam_policy_document" "silver_policy" {
       "${aws_s3_bucket.data.arn}/*" # 해당 버킷 이하 모든 경로
     ]
   }
-  # Glue 관련 권한 추가 (스키마 정보 획득, JSONL -> parquet 변환 처리할 때 사용됨
+  # GLUE 관련 권한 추가 (스키마 정보 획득), JOSN(L) -> parquet 변환 처리할대 사용됨
   statement {
     effect = "Allow" # 허가
     actions = [
       "glue:GetTable",
       "glue:GetTableVersion",
-      "glue:GetTableVersions",
+      "glue:GetTableVersions"
     ]
     resources = ["*"]
   }
 }
 resource "aws_iam_role_policy" "firehose_silver" {
-  name   = "${var.project_name}-firehose-silver_policy"
+  name   = "${var.project_name}-firehose-silver-policy"
   role   = aws_iam_role.silver_firehose_role.id
   policy = data.aws_iam_policy_document.silver_policy.json
 }
 
-# 실버레이어의 비정상 데이터용 (리젝)
+# 실버 레이어의 비정상 데이터용 (리젝)
 data "aws_iam_policy_document" "firehose_rejected_assume" {
   statement {
     effect  = "Allow" # 허가
@@ -110,7 +110,7 @@ data "aws_iam_policy_document" "rejected_policy" {
   }
 }
 resource "aws_iam_role_policy" "firehose_rejected" {
-  name   = "${var.project_name}-rejected_policy"
+  name   = "${var.project_name}-kinesis-firehose-s3-policy"
   role   = aws_iam_role.rejected_firehose_role.id
   policy = data.aws_iam_policy_document.rejected_policy.json
 }
