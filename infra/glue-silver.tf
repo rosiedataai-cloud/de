@@ -8,9 +8,9 @@ resource "aws_glue_catalog_database" "silver" {
 #    추후 이 구조를 기반으로 SQL을 수행하여 집계, 통계 등등 골드 레이어에서 활용할 수 있음
 resource "aws_glue_catalog_table" "silver" {
   # 1. 메타 정보
-  name          = ""
-  database_name = ""
-  table_type    = ""
+  name          = "silver_logs_table"
+  database_name = aws_glue_catalog_database.silver.name
+  table_type    = "EXTERNAL_TABLE" # 테이블의 원데이터는 => s3에 존재 => 외부에 존재함
   # 2. 파라미터 지정
   parameters    = {} 
   # 3. 실제 데이터의 위치, 형식, 스키마 등등 정보 세팅
