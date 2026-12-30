@@ -33,4 +33,6 @@ resource "aws_kinesisanalyticsv2_application" "silver" {
   description   = "silver_kinesis_using_flink"
   # 런타임 환경 -> 변수로 
   runtime_environment = var.flink_runtime_environment
+  # 앱 실행 여부 : true 인프라 구성시 즉시 실행, false 직접 실행하여 처리(생성만 함) -> 변수로
+  start_application = var.flink_start_application
 }
