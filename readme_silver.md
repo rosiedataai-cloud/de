@@ -128,6 +128,7 @@ L errors/
 ```
 
 # flink 앱 구성
+## 구성
 ```
 flink/
 L app
@@ -137,4 +138,75 @@ L app
                     # 거의 지연없이 실시간 전처리하여 전송
 L target            # 빌드 후 (스크립트 제공) 앱을 묶어서 zip으로 생성 => 업로드 됨
     L *.zip         # s3에 업로드되고 실행시 flink에서 구동됨
+L assembly
+    L assembly.xml  # flink 앱(zip) 성분 구성에 대한 정의
+L application_properties.json # 로컬 수행시 input/output kinesis 설정 -> 인프라 구성 후 수정 대기
+L pom.xml           # 의존성 파일들을 다운로드가 필요하고, 이에 대한 명세서 -> 이를 기반으로 다운로드 후 zip 패키징함
 ```
+## 빌드 전 준비
+- 1차 빌드 구성, 인프라 구성 후 kinesis arn 변경 후 다시 빌드 수행 
+- 사전 설치 프로그램 필요
+
+```
+# java
+## 윈도우
+winget search Microsoft.OpenJDK 
+winget install Microsoft.OpenJDK.11
+
+
+## 맥
+brew search microsoft-openjdk
+brew install --cask microsoft-openjdk@11
+export JAVA_HOME=$(/usr/libexec/java_home -v 11)
+export PATH="$JAVA_HOME/bin:$PATH"
+--- 설치후
+java -version
+
+
+# maven
+## 윈
+# https://maven.apache.org/download.cgi > apache-maven-3.10.3-bin.zip 다운로드
+# C:\apache-maven-3.9.16 압축해제
+# C:\apache-maven-3.9.16\bin 환경변수 path 추가
+
+## 맥
+brew install maven
+```
+## 빌드
+```
+.\scripts\build-flink.bat
+sh ./scripts/build-flink.sh
+---
+flink
+L target
+    L flink-silver.zip
+```
+# flink 구동 관련 사전 설치 프로그램 
+    [ java ]
+        winget search Microsoft.OpenJDK
+        winget install Microsoft.OpenJDK.11
+
+
+    [ maven ] http://maven.apache.org/download.cgi -> 웹 사이트에서 최신버전 bin.zip 다운로드 -> C: 드라이브에 압축 해제
+
+
+    [ 압축 해제한 C:드라이브에서 환경변수 추가 명령어 ]
+    1. Test-Path "C:\apache-maven-3.10.3\bin"
+        - 위의 명령어 치면 true 떠야함. false면 C:드라이브에 압축 해제되지 않음
+
+
+    2. [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";C:\apache-maven-3.10.3\bin", "User")
+    3. $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+
+
+    [ 최종 설치 확인 명령어 ]
+    1. mvn -version
+
+
+    [ 결과가 아래와 같이 뜨면 OK, PASS ! ]
+    Apache Maven 3.10.3 (4234abdc589185140e07bdddc1df8641e20288df)
+    Maven home: C:\apache-maven-3.10.3
+    Java version: 11.0.33.1, vendor: Microsoft, runtime: C:\Program Files\Microsoft\jdk-11.0.33.102-hotspot
+    Default locale: ko_KR, platform encoding: MS949, time zone: Asia/Seoul
+    OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+
