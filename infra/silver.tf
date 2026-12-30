@@ -29,7 +29,16 @@ resource "aws_kinesis_firehose_delivery_stream" "silver" {
         enabled = true
         # 2. 입력 데이터 형식 설정
         input_format_configuration {
-          
+            # JSON 문자열을 구조화된 데이터로 해석 구성
+            deserializer {
+              # JSON 데이터를 해석하는 OpenX JSON SerDe 사용
+              open_x_json_ser_de {
+                # 대소문자 구분하지 않고, 소문자로 변화 처리
+                case_insensitive = true
+                # JSON에 포함된 dot(.)을 밑줄(_)로 변환하지 않겠다
+                convert_dots_in_json_keys_to_underscores = false 
+              }
+            }
         }
         # 3. json을 parquet로 변환할 때 참조할 스키마 설정(glue 관련)
         schema_configuration {
@@ -43,7 +52,14 @@ resource "aws_kinesis_firehose_delivery_stream" "silver" {
         }
         # 4. 출력 데이터 형식 설정
         output_format_configuration {
-          
+            # 구조화된 데이터를 지정된 파일 형식으로 변환
+            serializer {
+              # 컬럼 기반 저장 형식 parquet
+              parquet_ser_de {
+                # 빠른 압축과 해제 => 데이터 분석시 속도 유리
+                compression = "SNAPPY"
+              }
+            }
         }
     }
     custom_time_zone = "Asia/Seoul"
