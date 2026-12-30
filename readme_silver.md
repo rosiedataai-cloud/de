@@ -181,6 +181,12 @@ flink
 L target
     L flink-silver.zip
 ```
+## 최종세팅
+```
+.\scripts\setup-flink.bat
+sh ./scripts/setup-flink.sh
+```
+
 # flink 구동 관련 사전 설치 프로그램 
     [ java ]
         winget search Microsoft.OpenJDK
