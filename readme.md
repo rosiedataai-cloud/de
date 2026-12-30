@@ -102,7 +102,7 @@ File/Batch         AWS Stream       Event Stream
     │                 │                 │
     └─────────────┬───┴─────────────────┘
                   ▼
-            Bronze Layer (law 데이터 적제, s3 저장)
+            Bronze Layer (law 데이터 적재, s3 저장)
                   │
           ETL / ELT Processing
       Pandas / Polars / Spark   <- Ai에게 요청해서 구성, 챕터 4에서 진행
