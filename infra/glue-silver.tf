@@ -12,7 +12,28 @@ resource "aws_glue_catalog_table" "silver" {
   database_name = aws_glue_catalog_database.silver.name
   table_type    = "EXTERNAL_TABLE" # 테이블의 원데이터는 => s3에 존재 => 외부에 존재함
   # 2. 파라미터 지정
-  parameters    = {} 
+  parameters    = {
+    EXTERNAL              = "TRUE"
+    "parquet.compression" = "SNAPPY"
+    "projection.enabled"  = "true"
+
+    "projection.year.type"  = "integer"
+    "projection.year.range" = "2026,2040"
+
+    "projection.month.type"   = "integer"
+    "projection.month.range"  = "1,12"
+    "projection.month.digits" = "2"
+
+    "projection.day.type"   = "integer"
+    "projection.day.range"  = "1,31"
+    "projection.day.digits" = "2"
+
+    "projection.hour.type"   = "integer"
+    "projection.hour.range"  = "0,23"
+    "projection.hour.digits" = "2"
+
+    "storage.location.template" = "s3://${aws_s3_bucket.data.bucket}/silver/year=$${year}/month=$${month}/day=$${day}/hour=$${hour}"
+  }
   # 3. 실제 데이터의 위치, 형식, 스키마 등등 정보 세팅
   storage_descriptor {
     
