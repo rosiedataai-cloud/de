@@ -45,7 +45,7 @@ variable "image_tag" {
 # 샤드 개수
 variable "kinesis_shard_count" {
   default     = 1
-  description = "KDS"
+  description = "KDS 샤드 수"
   type        = number
 }
 # 몇 시간까지 보관할 것이냐
@@ -55,9 +55,10 @@ variable "kinesis_retention_hour" {
   type        = number
 }
 # 버퍼 용량
-# 최소 1 Mib, 최대 128 Mib입니다. 5 권장
+# 최소 1 MiB, 최대 128 MiB입니다. 5MiB 권장
+# [실버 추가] 공통으로 용량 증설
 variable "firehose_buffer_size" {
-  default     = 1
+  default     = 64      
   description = "해당 크기만큼 데이터가 쌓이면 강제 전송, 실습상 최소로 정의"
   type        = number
 }
@@ -65,5 +66,20 @@ variable "firehose_buffer_size" {
 variable "firehose_buffer_interval" {
   default     = 60
   description = "해당 시간까지 데이터가 쌓이면 강제 전송, 단 용량이 목표량에 도달하지 않았을 때 실습상 "
+  type        = number
+}
+
+# [실버 추가]
+# 실버용/리젝용 kinesis 샤드 수, 데이터 보관 시간
+# flink 버전, 병렬처리 수, 용량, 애플리케이션 정보, 옵션
+variable "silver_kinesis_shard_count" {
+  default     = 1
+  description = "KDS 샤드 수"
+  type        = number
+}
+# 몇 시간까지 보관할 것이냐
+variable "silver_kinesis_retention_hour" {
+  default     = 24
+  description = "KDS 미전송 데이터 보관 시간"
   type        = number
 }
