@@ -10,7 +10,7 @@
         ↓
  정상 데이터 Kinesis
         ↓
-     firehose
+     firehose (용량, 시간 설정에 따라 지연 발생)
         ↓
      s3 silver (transform data) : 전처리된 데이터 보관 -> 골드로 진행 단계
 ```
@@ -36,6 +36,7 @@
 
 # 데이터 레이크(저장소 관점)
 - 데이터, 소스 코드(flink앱, lambda앱, spark앱, 파이썬 코드)
+  내가 쓰고자하는 서비스가 원하는 구동방식을 선택해서 사용  
 ```
 s3 버킷
 L bronze/
