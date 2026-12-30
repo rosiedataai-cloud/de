@@ -16,5 +16,5 @@ data "aws_caller_identity" "current" {}
 
 provider "aws" {
   region = var.aws_region
-  alias = "flink_no_tags"
+  alias  = "flink_no_tags"
 }

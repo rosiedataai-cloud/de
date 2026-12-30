@@ -115,7 +115,7 @@ variable "flink_start_application" {
 variable "flink_source_init_position" {
   default     = "LATEST"
   description = "flink가 데이터 처리할 때 입력원 쪽에서 어디서부터 처리할 것인가"
-  type        = bool
+  type        = string
 }
 # flink 어플리케이션 구동시 병렬 구성에 대한 수치 지정
 # kinesis 샤드 1 => flink 병렬 1

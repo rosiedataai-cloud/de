@@ -153,7 +153,7 @@ data "aws_iam_policy_document" "flink" {
       aws_kinesis_stream.logs.arn
     ]
   }
-# 정상 실버
+  # 정상 실버
   statement {
     sid    = "WriteSilverKinesis"
     effect = "Allow"
@@ -165,7 +165,7 @@ data "aws_iam_policy_document" "flink" {
       aws_kinesis_stream.silver.arn
     ]
   }
-# 실버 리젝
+  # 실버 리젝
   statement {
     sid    = "WriteRejectKinesis"
     effect = "Allow"
@@ -177,7 +177,7 @@ data "aws_iam_policy_document" "flink" {
       aws_kinesis_stream.rejected.arn
     ]
   }
-# flink 밑 코드
+  # flink 밑 코드
   statement {
     sid    = "ReadFlinkCode"
     effect = "Allow"
