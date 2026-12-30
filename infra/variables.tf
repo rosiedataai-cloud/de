@@ -110,3 +110,10 @@ variable "flink_start_application" {
   description = "실행 옵션. 즉시 실행"
   type        = bool
 }
+# LATEST : flink가 가동 후 들어오는 데이터만 처리, 그 전 데이터는 처리 안 해
+# TRIM_HORIZON : kinesis에 처리되지 않고 남아 있던 과거 데이터도 모두 처리 -> 백필 처리 가능 
+variable "flink_source_init_position" {
+  default     = "LATEST"
+  description = "flink가 데이터 처리할 때 입력원 쪽에서 어디서부터 처리할 것인가"
+  type        = bool
+}
