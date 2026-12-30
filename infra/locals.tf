@@ -26,3 +26,6 @@ locals {
 locals {
   silver_kinesis_stream_name = "${var.project_name}-silver-kinesis"
 }
+locals {
+  rejected_kinesis_stream_name = "${var.project_name}-rejected-kinesis"
+}
