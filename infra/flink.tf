@@ -70,7 +70,8 @@ resource "aws_kinesisanalyticsv2_application" "silver" {
                 "flink.source.init.position" = var.flink_source_init_position
             }
         }
-
+        # 출력원 구성
+        # 정상 데이터에 대한 실버 kinesis 전송
         property_group {
             property_group_id = "OutputStream0"
 
@@ -79,7 +80,7 @@ resource "aws_kinesisanalyticsv2_application" "silver" {
                 "aws.region" = var.aws_region
             }
         }
-
+        # 비정상 데이터에 대한 rejected kinesis 전송
         property_group {
             property_group_id = "RejectStream0"
 
