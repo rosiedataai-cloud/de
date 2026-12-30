@@ -12,7 +12,7 @@ data "aws_iam_policy_document" "firehose_silver_assume" {
   }
 }
 resource "aws_iam_role" "silver_firehose_role" {
-  name               = "${var.project_name}-firehose-role"
+  name               = "${var.project_name}-firehose-silver-role"
   assume_role_policy = data.aws_iam_policy_document.firehose_silver_assume.json
 }
 data "aws_iam_policy_document" "silver_policy" {
@@ -21,13 +21,14 @@ data "aws_iam_policy_document" "silver_policy" {
     effect = "Allow" # 허가
     actions = [
       "kinesis:DescribeStream",
+      "kinesis:DescribeStreamSummary",
       "kinesis:GetShardIterator",
       "kinesis:GetRecords",
       "kinesis:ListShards"
     ]
     resources = [
       # 특정 리소스에 대해서만 권한 부여
-      aws_kinesis_stream.logs.arn
+      aws_kinesis_stream.silver.arn
     ]
   }
   # s3 쓰기 권한
@@ -45,11 +46,21 @@ data "aws_iam_policy_document" "silver_policy" {
       "${aws_s3_bucket.data.arn}/*" # 해당 버킷 이하 모든 경로
     ]
   }
+  # Glue 관련 권한 추가 (스키마 정보 획득, JSONL -> parquet 변환 처리할 때 사용됨
+  statement {
+    effect = "Allow" # 허가
+    actions = [
+      "glue:GetTable",
+      "glue:GetTableVersion",
+      "glue:GetTableVersions",
+    ]
+    resources = ["*"]
+  }
 }
 resource "aws_iam_role_policy" "firehose_silver" {
-  name   = "${var.project_name}-silver_policy"
+  name   = "${var.project_name}-firehose-silver_policy"
   role   = aws_iam_role.silver_firehose_role.id
-  policy = data.aws_iam_policy_document.kinesis_firehose_s3_policy.json
+  policy = data.aws_iam_policy_document.silver_policy.json
 }
 
 # 실버레이어의 비정상 데이터용 (리젝)
